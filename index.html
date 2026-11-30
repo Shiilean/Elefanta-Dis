@@ -228,6 +228,7 @@
   <a onclick="go('home')">Menú Principal</a>
   <a onclick="go('newsale')">Nueva Venta</a>
   <a onclick="go('sales')">Revisar Ventas</a>
+  <a onclick="go('returns')">Cambios y Devoluciones</a>
   <a onclick="go('products')">Productos</a>
   <a onclick="go('newproduct')">Nuevo Producto</a>
   <a onclick="go('stock')">Ingresar Stock</a>
@@ -265,6 +266,10 @@
     <div class="tile t-light" onclick="go('sales')">
       <svg viewBox="128 30 60 60"><use href="#elefIcons"/></svg>
       <span>REVISAR VENTAS</span>
+    </div>
+    <div class="tile t-teal2" onclick="go('returns')">
+      <svg viewBox="128 30 60 60"><use href="#elefIcons"/></svg>
+      <span>CAMBIOS / DEVOLUCIONES</span>
     </div>
     <div class="tile t-tan" onclick="go('products')">
       <svg viewBox="207 28 60 60"><use href="#elefIcons"/></svg>
@@ -327,6 +332,37 @@
       <button class="btn-green" style="width:100%;margin-top:4px" onclick="finishSale()">Realizar venta</button>
     </div>
   </div>
+</div>
+
+<!-- ============ CAMBIOS Y DEVOLUCIONES ============ -->
+<div class="page" id="returns">
+  <h1 class="title">Cambios y Devoluciones</h1>
+  <div class="card" style="max-width:720px">
+    <p class="muted" style="margin-top:0">El cliente debe tener su <b>boleta</b>. Si corresponde devolución de dinero, coordínalo con la jefa antes de entregarlo.</p>
+    <h2 class="sub">1 · Producto que devuelve el cliente</h2>
+    <label>Buscar producto (nombre o SKU)</label>
+    <input id="retProdPick" list="retProdList" placeholder="Escribe para buscar el producto devuelto…" autocomplete="off" oninput="retPickProduct()">
+    <datalist id="retProdList"></datalist>
+    <div id="retSales"></div>
+  </div>
+
+  <div class="card" id="retActionCard" style="max-width:720px;display:none">
+    <h2 class="sub" style="margin-top:0">2 · ¿Qué desea el cliente?</h2>
+    <label>Cantidad a devolver</label>
+    <input type="number" id="retQty" value="1" min="1" style="max-width:120px" onchange="retSetQty(this.value)">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+      <button class="btn-grey" id="retBtnCambio" onclick="setRetType('cambio')">Cambio por otro producto</button>
+      <button class="btn-grey" id="retBtnDevo" onclick="setRetType('devolucion')">Devolución de dinero</button>
+    </div>
+    <div id="retExchange" style="display:none;margin-top:16px">
+      <label>Producto nuevo que llevará</label>
+      <input id="retNewPick" list="retNewList" placeholder="Escribe para buscar el producto nuevo…" autocomplete="off" oninput="retPickNew()">
+      <datalist id="retNewList"></datalist>
+    </div>
+    <div id="retSummary" style="margin-top:14px"></div>
+    <button class="btn-green" id="retConfirm" style="display:none;width:100%;margin-top:14px" onclick="processReturn()">Registrar</button>
+  </div>
+  <div id="retResult" style="max-width:720px"></div>
 </div>
 
 <!-- ============ REVISAR VENTAS ============ -->
@@ -875,7 +911,7 @@ function fillSelect(sel,arr,valfn,txtfn,placeholder){
   if([...sel.options].some(o=>o.value===cur)) sel.value=cur;
 }
 // Autocompletado (campos donde se escribe y se filtra): llena un <datalist> y un mapa texto->id
-let saleProdMap={}, stkMap={};
+let saleProdMap={}, stkMap={}, retProdMap={}, retNewMap={};
 function fillDatalist(dl,arr,labelfn,mapObj){
   for(const k in mapObj) delete mapObj[k];
   dl.innerHTML=arr.map(p=>{ const t=labelfn(p); mapObj[t]=p.id; return `<option value="${t.replace(/"/g,'&quot;')}"></option>`; }).join('');
@@ -884,7 +920,7 @@ function fillDatalist(dl,arr,labelfn,mapObj){
 function prodIdFrom(inputId){
   const el=document.getElementById(inputId); const v=(el.value||'').trim();
   if(!v) return null;
-  const map=(inputId==='saleProdPick')?saleProdMap:stkMap;
+  const map=(inputId==='saleProdPick')?saleProdMap:(inputId==='retProdPick')?retProdMap:(inputId==='retNewPick')?retNewMap:stkMap;
   if(map[v]) return map[v];
   const vn=norm(v);
   let hit=db.products.find(p=>norm(p.name)===vn || norm(p.sku||'')===vn);
@@ -903,6 +939,8 @@ function renderAll(){
   const pOpts=visibleProducts();
   fillDatalist(document.getElementById('saleProdList'),pOpts,p=>`${p.name} — ${p.store} (${money(p.price)})`,saleProdMap);
   fillDatalist(document.getElementById('stkList'),db.products,p=>`${p.name} — ${p.store}`,stkMap);
+  fillDatalist(document.getElementById('retProdList'),db.products,p=>`${p.name} — ${p.store}${p.sku?' ('+p.sku+')':''}`,retProdMap);
+  fillDatalist(document.getElementById('retNewList'),pOpts,p=>`${p.name} — ${p.store} (${money(p.price)})`,retNewMap);
   fillSelect(document.getElementById('buyStoreFilter'),db.stores,s=>s,s=>s,'Todas las tiendas');
   // tablas / vistas
   renderCart(); renderSales(); renderCats(); renderStoreList(); renderCatList();
@@ -1430,6 +1468,128 @@ function voidSale(id){
   const i=db.sales.findIndex(s=>s.id===id); if(i<0) return;
   db.sales[i].items.forEach(it=>{const p=prod(it.pid);if(p)p.stock+=it.qty;});
   db.sales.splice(i,1); save(); renderAll();
+}
+
+/* ======== CAMBIOS Y DEVOLUCIONES (modo vendedora) ======== */
+let retState={pid:null,saleId:null,qty:1,type:null,newPid:null};
+// Devuelve {sale, idx, item} de la línea del producto devuelto dentro de la venta elegida
+function retLine(){
+  const s=db.sales.find(x=>x.id===retState.saleId); if(!s) return null;
+  const idx=s.items.findIndex(it=>it.pid===retState.pid); if(idx<0) return null;
+  return {sale:s, idx, item:s.items[idx]};
+}
+// Paso 1: elegir el producto devuelto → muestra sus ventas para ubicar el día
+function retPickProduct(){
+  retState={pid:prodIdFrom('retProdPick'),saleId:null,qty:1,type:null,newPid:null};
+  const box=document.getElementById('retSales');
+  document.getElementById('retActionCard').style.display='none';
+  document.getElementById('retResult').innerHTML='';
+  if(!retState.pid){ box.innerHTML=''; return; }
+  const p=prod(retState.pid);
+  const matches=[];
+  db.sales.slice().reverse().forEach(s=>{ s.items.forEach(it=>{ if(it.pid===retState.pid) matches.push({id:s.id,date:s.date,qty:it.qty,disc:it.disc||0}); }); });
+  if(!matches.length){
+    box.innerHTML=`<p class="muted" style="margin-top:12px">No se encontró una venta registrada de <b>${htmlesc(p.name)}</b>. Revisa la boleta o el producto. Sin venta registrada no se puede procesar aquí.</p>`;
+    return;
+  }
+  box.innerHTML=`<label style="margin-top:16px">Ubica la venta (según la boleta / fecha)</label>`+
+    matches.map(m=>{
+      const unit=(p.price||0)*(1-(m.disc||0)/100);
+      return `<label style="display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #eef2f1;cursor:pointer">
+        <input type="radio" name="retsale" style="width:auto" onchange="retPickSale(${m.id},${m.qty})">
+        <span>Venta <b>#${m.id}</b> · ${m.date} · ${m.qty} u. · ${money(unit)} c/u${m.disc?` (−${m.disc}%)`:''}</span></label>`;
+    }).join('');
+}
+function retPickSale(id,maxQty){
+  retState.saleId=id; retState.qty=1; retState.type=null; retState.newPid=null;
+  const q=document.getElementById('retQty'); q.value=1; q.max=maxQty;
+  document.getElementById('retNewPick').value='';
+  document.getElementById('retExchange').style.display='none';
+  document.getElementById('retBtnCambio').className='btn-grey';
+  document.getElementById('retBtnDevo').className='btn-grey';
+  document.getElementById('retConfirm').style.display='none';
+  document.getElementById('retSummary').innerHTML='';
+  document.getElementById('retActionCard').style.display='';
+}
+function retSetQty(v){
+  const line=retLine(); const max=line?line.item.qty:1;
+  retState.qty=Math.max(1,Math.min(max,Math.round(+v||1)));
+  document.getElementById('retQty').value=retState.qty;
+  renderRetSummary();
+}
+function setRetType(t){
+  retState.type=t;
+  document.getElementById('retBtnCambio').className = t==='cambio'?'btn-teal':'btn-grey';
+  document.getElementById('retBtnDevo').className   = t==='devolucion'?'btn-teal':'btn-grey';
+  document.getElementById('retExchange').style.display = t==='cambio'?'':'none';
+  document.getElementById('retConfirm').style.display='';
+  renderRetSummary();
+}
+function retPickNew(){ retState.newPid=prodIdFrom('retNewPick'); renderRetSummary(); }
+function renderRetSummary(){
+  const sum=document.getElementById('retSummary'); const line=retLine();
+  if(!line||!retState.type){ sum.innerHTML=''; return; }
+  const p=prod(retState.pid);
+  const qty=Math.max(1,Math.min(retState.qty,line.item.qty));
+  const unitOld=(p.price||0)*(1-(line.item.disc||0)/100);
+  if(retState.type==='devolucion'){
+    sum.innerHTML=`<div class="alert">Vuelve a stock <b>${qty} × ${htmlesc(p.name)}</b>. Dinero a devolver: <b>${money(unitOld*qty)}</b> — <b>coordinar con la jefa</b> antes de entregarlo.</div>`;
+  }else{
+    const np=retState.newPid?prod(retState.newPid):null;
+    if(!np){ sum.innerHTML='<p class="muted">Elige el producto nuevo para ver la diferencia.</p>'; return; }
+    if(np.id===p.id){ sum.innerHTML='<div class="alert" style="color:#b23b3b">El producto nuevo debe ser distinto al devuelto.</div>'; return; }
+    const diff=(np.price||0)*qty-unitOld*qty;
+    const t= diff>0?`El cliente debe <b>abonar ${money(diff)}</b>`
+            : diff<0?`Hay que <b style="color:#b23b3b">devolver ${money(-diff)}</b> al cliente (coordinar con la jefa)`
+            : '<b>Cambio parejo</b>, sin diferencia de dinero';
+    sum.innerHTML=`<div class="alert">Vuelve a stock <b>${qty} × ${htmlesc(p.name)}</b> y se entrega <b>${qty} × ${htmlesc(np.name)}</b>.<br>${t}.</div>`;
+  }
+}
+// Quita 'qty' unidades del producto devuelto de su venta; limpia línea/venta vacía
+function retRemoveUnits(line,qty){
+  line.item.qty-=qty;
+  if(line.item.qty<=0) line.sale.items.splice(line.idx,1);
+  if(line.sale.items.length===0){ const i=db.sales.findIndex(s=>s.id===line.sale.id); if(i>=0) db.sales.splice(i,1); }
+}
+function logDevolucion(rec){ db.devoluciones=db.devoluciones||[]; rec.fecha=todayISO(); db.devoluciones.push(rec); }
+function finishReturn(msg){
+  save(); renderAll();
+  document.getElementById('retProdPick').value='';
+  document.getElementById('retSales').innerHTML='';
+  document.getElementById('retActionCard').style.display='none';
+  retState={pid:null,saleId:null,qty:1,type:null,newPid:null};
+  document.getElementById('retResult').innerHTML=`<div class="card" style="border:1px solid #bcdcc9;background:#f3faf6;margin-top:16px"><b>✓ ${msg}</b></div>`;
+  alert(msg);
+}
+function processReturn(){
+  const line=retLine();
+  if(!line){ alert('Elige primero el producto y la venta a procesar.'); return; }
+  if(!retState.type){ alert('Elige si es cambio o devolución.'); return; }
+  const p=prod(retState.pid);
+  const qty=Math.max(1,Math.min(retState.qty,line.item.qty));
+  const unitOld=(p.price||0)*(1-(line.item.disc||0)/100);
+  if(retState.type==='cambio'){
+    const np=retState.newPid?prod(retState.newPid):null;
+    if(!np){ alert('Elige el producto nuevo que llevará el cliente.'); return; }
+    if(np.id===p.id){ alert('El producto nuevo debe ser distinto al devuelto.'); return; }
+    const diff=(np.price||0)*qty-unitOld*qty;
+    const dmsg= diff>0?`El cliente debe ABONAR ${money(diff)}.`:diff<0?`Hay que DEVOLVER ${money(-diff)} al cliente (coordinar con la jefa).`:'Cambio parejo, sin diferencia.';
+    if(!confirm(`CAMBIO\n\n• Vuelve a stock: ${qty} × ${p.name}\n• Se entrega: ${qty} × ${np.name}\n• ${dmsg}\n\nSe anulará la venta del producto devuelto y se registrará la del nuevo. ¿Confirmar?`)) return;
+    p.stock=(p.stock||0)+qty;              // vuelve el producto devuelto
+    retRemoveUnits(line,qty);              // se elimina su venta de los reportes
+    np.stock=(np.stock||0)-qty;            // sale el producto nuevo
+    db.seq=db.seq||{}; const nid=(db.seq.sale||1000); db.seq.sale=nid+1;
+    db.sales.push({id:nid,date:todayISO(),pay:'Cambio',disc:0,items:[{pid:np.id,qty:qty,disc:0}]});
+    logDevolucion({tipo:'cambio',pidOut:p.id,pidIn:np.id,qty:qty,abono:diff,ventaOriginal:retState.saleId,ventaNueva:nid});
+    finishReturn('Cambio registrado. '+dmsg);
+  }else{
+    const refund=unitOld*qty;
+    if(!confirm(`DEVOLUCIÓN\n\n• Vuelve a stock: ${qty} × ${p.name}\n• Se anula la venta de ese producto\n• Dinero a devolver: ${money(refund)} (coordinar con la jefa)\n\n¿Confirmar?`)) return;
+    p.stock=(p.stock||0)+qty;
+    retRemoveUnits(line,qty);
+    logDevolucion({tipo:'devolucion',pidOut:p.id,qty:qty,montoDevuelto:refund,ventaOriginal:retState.saleId});
+    finishReturn('Devolución registrada. Coordinar con la jefa la devolución de '+money(refund)+'.');
+  }
 }
 
 /* ======== LIQUIDACIÓN DE TIENDAS ======== */
