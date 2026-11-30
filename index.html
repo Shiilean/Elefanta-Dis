@@ -355,9 +355,18 @@
       <button class="btn-grey" id="retBtnDevo" onclick="setRetType('devolucion')">Devolución de dinero</button>
     </div>
     <div id="retExchange" style="display:none;margin-top:16px">
-      <label>Producto nuevo que llevará</label>
-      <input id="retNewPick" list="retNewList" placeholder="Escribe para buscar el producto nuevo…" autocomplete="off" oninput="retPickNew()">
-      <datalist id="retNewList"></datalist>
+      <label>Producto(s) nuevo(s) que llevará</label>
+      <div class="inline-add">
+        <div>
+          <input id="retNewPick" list="retNewList" placeholder="Buscar producto nuevo y presiona Agregar…" autocomplete="off">
+          <datalist id="retNewList"></datalist>
+        </div>
+        <button class="btn-teal" onclick="retAddNew()">Agregar</button>
+      </div>
+      <table style="margin-top:12px">
+        <thead><tr><th>Producto</th><th class="num">Precio</th><th class="num">Cant.</th><th class="num">Subtotal</th><th></th></tr></thead>
+        <tbody id="retCartBody"><tr><td colspan="5" class="muted">Aún no agregas productos nuevos.</td></tr></tbody>
+      </table>
     </div>
     <div id="retSummary" style="margin-top:14px"></div>
     <button class="btn-green" id="retConfirm" style="display:none;width:100%;margin-top:14px" onclick="processReturn()">Registrar</button>
@@ -1471,7 +1480,7 @@ function voidSale(id){
 }
 
 /* ======== CAMBIOS Y DEVOLUCIONES (modo vendedora) ======== */
-let retState={pid:null,saleId:null,qty:1,type:null,newPid:null};
+let retState={pid:null,saleId:null,qty:1,type:null,cart:[]};
 // Devuelve {sale, idx, item} de la línea del producto devuelto dentro de la venta elegida
 function retLine(){
   const s=db.sales.find(x=>x.id===retState.saleId); if(!s) return null;
@@ -1480,7 +1489,7 @@ function retLine(){
 }
 // Paso 1: elegir el producto devuelto → muestra sus ventas para ubicar el día
 function retPickProduct(){
-  retState={pid:prodIdFrom('retProdPick'),saleId:null,qty:1,type:null,newPid:null};
+  retState={pid:prodIdFrom('retProdPick'),saleId:null,qty:1,type:null,cart:[]};
   const box=document.getElementById('retSales');
   document.getElementById('retActionCard').style.display='none';
   document.getElementById('retResult').innerHTML='';
@@ -1501,7 +1510,7 @@ function retPickProduct(){
     }).join('');
 }
 function retPickSale(id,maxQty){
-  retState.saleId=id; retState.qty=1; retState.type=null; retState.newPid=null;
+  retState.saleId=id; retState.qty=1; retState.type=null; retState.cart=[];
   const q=document.getElementById('retQty'); q.value=1; q.max=maxQty;
   document.getElementById('retNewPick').value='';
   document.getElementById('retExchange').style.display='none';
@@ -1509,6 +1518,7 @@ function retPickSale(id,maxQty){
   document.getElementById('retBtnDevo').className='btn-grey';
   document.getElementById('retConfirm').style.display='none';
   document.getElementById('retSummary').innerHTML='';
+  renderRetCart();
   document.getElementById('retActionCard').style.display='';
 }
 function retSetQty(v){
@@ -1525,25 +1535,50 @@ function setRetType(t){
   document.getElementById('retConfirm').style.display='';
   renderRetSummary();
 }
-function retPickNew(){ retState.newPid=prodIdFrom('retNewPick'); renderRetSummary(); }
+// ---- Carrito de productos nuevos (permite más de uno) ----
+function retAddNew(){
+  const id=prodIdFrom('retNewPick');
+  if(!id){ alert('Elige un producto de la lista.'); return; }
+  if(id===retState.pid){ alert('El producto nuevo debe ser distinto al que se devuelve.'); return; }
+  const found=retState.cart.find(c=>c.pid===id);
+  if(found) found.qty++; else retState.cart.push({pid:id,qty:1});
+  document.getElementById('retNewPick').value='';
+  renderRetCart(); renderRetSummary();
+}
+function retCartQty(ix,v){ retState.cart[ix].qty=Math.max(1,Math.round(+v||1)); renderRetCart(); renderRetSummary(); }
+function retCartRemove(ix){ retState.cart.splice(ix,1); renderRetCart(); renderRetSummary(); }
+function retCartTotal(){ return retState.cart.reduce((a,c)=>{ const p=prod(c.pid); return a+(p?(p.price||0)*c.qty:0); },0); }
+function renderRetCart(){
+  const body=document.getElementById('retCartBody'); if(!body) return;
+  if(!retState.cart.length){ body.innerHTML='<tr><td colspan="5" class="muted">Aún no agregas productos nuevos.</td></tr>'; return; }
+  body.innerHTML=retState.cart.map((c,ix)=>{
+    const p=prod(c.pid); if(!p) return '';
+    return `<tr><td>${htmlesc(p.name)}</td><td class="num">${money(p.price)}</td>
+      <td class="num"><input type="number" value="${c.qty}" min="1" style="width:62px" onchange="retCartQty(${ix},this.value)"></td>
+      <td class="num">${money((p.price||0)*c.qty)}</td>
+      <td><button class="btn-red" onclick="retCartRemove(${ix})">✕</button></td></tr>`;
+  }).join('');
+}
 function renderRetSummary(){
   const sum=document.getElementById('retSummary'); const line=retLine();
   if(!line||!retState.type){ sum.innerHTML=''; return; }
   const p=prod(retState.pid);
   const qty=Math.max(1,Math.min(retState.qty,line.item.qty));
-  const unitOld=(p.price||0)*(1-(line.item.disc||0)/100);
+  const valDev=(p.price||0)*(1-(line.item.disc||0)/100)*qty;
   if(retState.type==='devolucion'){
-    sum.innerHTML=`<div class="alert">Vuelve a stock <b>${qty} × ${htmlesc(p.name)}</b>. Dinero a devolver: <b>${money(unitOld*qty)}</b> — <b>coordinar con la jefa</b> antes de entregarlo.</div>`;
-  }else{
-    const np=retState.newPid?prod(retState.newPid):null;
-    if(!np){ sum.innerHTML='<p class="muted">Elige el producto nuevo para ver la diferencia.</p>'; return; }
-    if(np.id===p.id){ sum.innerHTML='<div class="alert" style="color:#b23b3b">El producto nuevo debe ser distinto al devuelto.</div>'; return; }
-    const diff=(np.price||0)*qty-unitOld*qty;
-    const t= diff>0?`El cliente debe <b>abonar ${money(diff)}</b>`
-            : diff<0?`Hay que <b style="color:#b23b3b">devolver ${money(-diff)}</b> al cliente (coordinar con la jefa)`
-            : '<b>Cambio parejo</b>, sin diferencia de dinero';
-    sum.innerHTML=`<div class="alert">Vuelve a stock <b>${qty} × ${htmlesc(p.name)}</b> y se entrega <b>${qty} × ${htmlesc(np.name)}</b>.<br>${t}.</div>`;
+    sum.innerHTML=`<div class="alert">Vuelve a stock <b>${qty} × ${htmlesc(p.name)}</b>. Dinero a devolver: <b>${money(valDev)}</b> — <b>coordinar con la jefa</b> antes de entregarlo.</div>`;
+    return;
   }
+  // cambio (uno o varios productos nuevos)
+  if(!retState.cart.length){ sum.innerHTML='<p class="muted">Agrega el o los productos nuevos para ver la diferencia.</p>'; return; }
+  const valNew=retCartTotal();
+  const diff=valNew-valDev;
+  const t= diff>0?`El cliente debe <b>abonar ${money(diff)}</b>`
+          : diff<0?`Hay que <b style="color:#b23b3b">devolver ${money(-diff)}</b> al cliente (coordinar con la jefa)`
+          : '<b>Cambio parejo</b>, sin diferencia de dinero';
+  sum.innerHTML=`<div class="alert">
+    Devuelve: <b>${money(valDev)}</b> (${qty} × ${htmlesc(p.name)})<br>
+    Se lleva: <b>${money(valNew)}</b> (${retState.cart.length} producto(s))<br>${t}.</div>`;
 }
 // Quita 'qty' unidades del producto devuelto de su venta; limpia línea/venta vacía
 function retRemoveUnits(line,qty){
@@ -1557,7 +1592,8 @@ function finishReturn(msg){
   document.getElementById('retProdPick').value='';
   document.getElementById('retSales').innerHTML='';
   document.getElementById('retActionCard').style.display='none';
-  retState={pid:null,saleId:null,qty:1,type:null,newPid:null};
+  retState={pid:null,saleId:null,qty:1,type:null,cart:[]};
+  renderRetCart();
   document.getElementById('retResult').innerHTML=`<div class="card" style="border:1px solid #bcdcc9;background:#f3faf6;margin-top:16px"><b>✓ ${msg}</b></div>`;
   alert(msg);
 }
@@ -1569,18 +1605,19 @@ function processReturn(){
   const qty=Math.max(1,Math.min(retState.qty,line.item.qty));
   const unitOld=(p.price||0)*(1-(line.item.disc||0)/100);
   if(retState.type==='cambio'){
-    const np=retState.newPid?prod(retState.newPid):null;
-    if(!np){ alert('Elige el producto nuevo que llevará el cliente.'); return; }
-    if(np.id===p.id){ alert('El producto nuevo debe ser distinto al devuelto.'); return; }
-    const diff=(np.price||0)*qty-unitOld*qty;
+    if(!retState.cart.length){ alert('Agrega el o los productos nuevos que llevará el cliente.'); return; }
+    const valDev=unitOld*qty;
+    const valNew=retCartTotal();
+    const diff=valNew-valDev;
     const dmsg= diff>0?`El cliente debe ABONAR ${money(diff)}.`:diff<0?`Hay que DEVOLVER ${money(-diff)} al cliente (coordinar con la jefa).`:'Cambio parejo, sin diferencia.';
-    if(!confirm(`CAMBIO\n\n• Vuelve a stock: ${qty} × ${p.name}\n• Se entrega: ${qty} × ${np.name}\n• ${dmsg}\n\nSe anulará la venta del producto devuelto y se registrará la del nuevo. ¿Confirmar?`)) return;
+    const lista=retState.cart.map(c=>`   - ${c.qty} × ${prod(c.pid).name}`).join('\n');
+    if(!confirm(`CAMBIO\n\n• Vuelve a stock: ${qty} × ${p.name} (${money(valDev)})\n• Se entrega:\n${lista}\n  Total nuevo: ${money(valNew)}\n• ${dmsg}\n\nSe anulará la venta del producto devuelto y se registrarán los nuevos. ¿Confirmar?`)) return;
     p.stock=(p.stock||0)+qty;              // vuelve el producto devuelto
     retRemoveUnits(line,qty);              // se elimina su venta de los reportes
-    np.stock=(np.stock||0)-qty;            // sale el producto nuevo
+    const items=retState.cart.map(c=>{ const np=prod(c.pid); np.stock=(np.stock||0)-c.qty; return {pid:np.id,qty:c.qty,disc:0}; });
     db.seq=db.seq||{}; const nid=(db.seq.sale||1000); db.seq.sale=nid+1;
-    db.sales.push({id:nid,date:todayISO(),pay:'Cambio',disc:0,items:[{pid:np.id,qty:qty,disc:0}]});
-    logDevolucion({tipo:'cambio',pidOut:p.id,pidIn:np.id,qty:qty,abono:diff,ventaOriginal:retState.saleId,ventaNueva:nid});
+    db.sales.push({id:nid,date:todayISO(),pay:'Cambio',disc:0,items:items});   // productos nuevos como venta
+    logDevolucion({tipo:'cambio',pidOut:p.id,qtyOut:qty,nuevos:retState.cart.map(c=>({pid:c.pid,qty:c.qty})),abono:diff,ventaOriginal:retState.saleId,ventaNueva:nid});
     finishReturn('Cambio registrado. '+dmsg);
   }else{
     const refund=unitOld*qty;
