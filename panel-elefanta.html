@@ -75,6 +75,18 @@ td small{display:block;color:var(--mute);font-size:12px}
 .dot{width:10px;height:10px;border-radius:50%}.dot.r{background:var(--neg)}.dot.o{background:var(--wrn)}.dot.g{background:var(--pos)}.dot.t{background:var(--teal)}
 .rec{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
 .rec:last-child{border-bottom:0}.rec i{font:700 22px/1 Caveat,cursive;color:var(--tealD);font-style:normal}.rec b{display:block}
+.wcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.wch{background:var(--bg);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}.wch>b{font-size:clamp(22px,2.6vw,30px)}.wch small{color:var(--mute);font-size:12.5px}.wsh{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:6px 0 4px}.wsh i{display:block;height:100%}
+.wmon{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}.wpair{height:150px;display:flex;align-items:flex-end;justify-content:center;gap:8px;border-bottom:1px solid var(--line)}.wpair span{position:relative;width:34%;border-radius:6px 6px 0 0;min-height:2px}.wpair b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:12.5px;padding-bottom:3px;white-space:nowrap}.wmon em{display:block;text-align:center;font-style:normal;font-size:13px;color:var(--mute);margin-top:4px}
+@media(max-width:600px){.wcards{grid-template-columns:1fr}.wpair b{font-size:11px}}
+.fxg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:center}.fxd{display:flex;flex-direction:column;align-items:center;gap:8px}.dn{width:100%;max-width:220px;aspect-ratio:1}
+.fxr{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.fxr:last-child{border-bottom:0}.fxr>i,.fxl i{width:12px;height:12px;border-radius:4px;display:inline-block}.fxr small{display:block;color:var(--mute);font-size:12px}
+.fxl{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}.fxl i{margin-right:6px;vertical-align:-1px}
+@media(max-width:800px){.fxg{grid-template-columns:1fr}.dn{max-width:200px}}
+details.cfg{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}details.cfg summary{cursor:pointer;font-weight:600;font-size:14px;min-height:30px}
+.p.opt{padding:4px 18px}.cfg0>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px;min-height:44px;font-weight:600}.cfg0>summary::-webkit-details-marker{display:none}.cfg0>summary::after{content:'▾';margin-left:auto;color:var(--mute)}.cfg0[open]>summary::after{content:'▴'}.cfg0>summary small{font-weight:400;color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.oh{font-size:14px;margin:14px 0 4px}.cfg0[open]{padding-bottom:14px}
+.pstat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}.pstat div{background:var(--bg);border-radius:12px;padding:12px;font-size:13px;color:var(--mute)}.pstat b,.pstat .chip{display:inline-block;font-size:24px;color:var(--ink);margin-bottom:4px}.pstat b{display:block}
+@media(max-width:600px){.pstat{grid-template-columns:1fr}}
+.fbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:8px}.fcol em{display:block;text-align:center;font-style:normal;font-size:13px;color:var(--mute)}.fplot{position:relative;height:190px}.fplot::before{content:'';position:absolute;left:-6px;right:-6px;top:50%;border-top:1px dashed var(--line)}.fplot span{position:absolute;left:20%;width:60%;border-radius:6px}.fplot b{position:absolute;left:0;right:0;text-align:center;font-size:clamp(15px,2vw,19px);white-space:nowrap}
 .flow{display:flex;align-items:center;gap:4px;height:110px;margin:6px 0 10px;position:relative}
 .flow div{flex:1;display:flex;flex-direction:column;justify-content:center;height:100%;position:relative}
 .flow span{display:block;border-radius:4px;margin:0 auto;width:70%}
@@ -132,27 +144,24 @@ body.mon .fig{min-height:clamp(300px,40vh,520px)}
       <h2 style="margin-top:18px">Por día de la semana</h2><p class="s">Venta promedio, últimas 8 semanas</p><div class="heat" id="heat"></div></section>
 
     <section class="p w6" id="p-rec"><h2>Recomendaciones</h2><p class="s">Marketing y finanzas, a partir de tus datos</p><div id="rec"></div></section>
-    <section class="p w6" id="p-flow"><h2>Flujo de caja</h2><p class="s">Últimos 6 meses · entradas menos salidas</p><div class="flow" id="flowBars"></div><div class="scroll"><table id="flow"></table></div>
-      <p class="note">Estimado: pagos a marcas según liquidación (ventas − comisión − IVA si aplica − arriendo), compras de stock propio con IVA, gastos fijos y IVA de ventas propias menos IVA de compras.</p></section>
+    <section class="p w6" id="p-flow"><h2>Flujo de caja</h2><p class="s" id="flowSub">Últimos 3 meses · lo que entra menos lo que sale</p><div class="fbar" id="flowBars"></div></section>
 
-    <section class="p w12" id="p-web"><h2>Ventas web: WooCommerce vs programa</h2><p class="s" id="webSub"></p><div id="webc"></div></section>
-    <section class="p w12" id="p-prod"><h2>Rentabilidad por producto</h2><p class="s">Lo que cada producto deja a Elefanta en el periodo · toca un encabezado para ordenar</p>
-      <div class="scroll"><table id="prod"></table></div><button class="btn g" id="more" style="margin-top:10px">Ver todos</button></section>
+    <section class="p w12" id="p-plan"><h2>Este mes vs lo necesario para ganar</h2><p class="s" id="planSub"></p><div id="plan"></div></section>
+    <section class="p w12" id="p-web"><h2>Página web vs tienda física</h2><p class="s" id="webSub"></p><div id="webc"></div></section>
 
     <section class="p w8" id="p-brands"><h2>Marcas</h2><p class="s">Qué deja cada marca a Elefanta y cuánto se le liquida</p><div class="scroll"><table id="brands"></table></div></section>
     <section class="p" id="p-cat"><h2>Categorías</h2><p class="s">Ventas y ganancia para Elefanta</p><div id="cats"></div></section>
 
-    <section class="p w6" id="p-stock"><h2>Inventario</h2><p class="s" id="stockSub"></p><div id="alerts"></div></section>
-    <section class="p w6" id="p-fixed"><h2>Gastos fijos y punto de equilibrio</h2><p class="s">Gastos mensuales de Elefanta, editables</p><div id="fixed" class="fc"></div><div id="be"></div></section>
+    <section class="p w12" id="p-fixed"><h2>Gastos fijos y punto de equilibrio</h2><p class="s">Gastos mensuales de Elefanta, editables</p><div class="fxg"><div class="fxd" id="fxDonut"></div><div id="fixed" class="fc"></div><div class="fxd" id="be"></div></div></section>
 
-    <section class="p w6" id="p-th"><h2>Umbrales de alertas</h2><p class="s">Defínelos tú; se guardan en este navegador</p><div class="th" id="th"></div></section>
-    <section class="p w6" id="p-src"><h2>Fuente de datos</h2><p class="s" id="srcSub"></p>
+    <section class="p w12 opt" id="p-src"><details class="cfg0"><summary><span>Opciones</span><small id="srcSub"></small></summary><h3 class="oh">Conexión</h3>
       <div class="srcf"><label>Servidor (URL /exec)<input id="sUrl" placeholder="https://script.google.com/macros/s/…/exec"></label><label>Clave<input id="sKey" type="password" autocomplete="off"></label></div>
       <div class="srcf"><label>Página web (WooCommerce)<input id="wSite" placeholder="https://tutienda.cl"></label><label>Clave de cliente (ck_…)<input id="wCk" type="password" autocomplete="off"></label><label>Clave secreta (cs_…)<input id="wCs" type="password" autocomplete="off"></label></div>
       <p class="note" style="margin-top:0">En WordPress: WooCommerce → Ajustes → Avanzado → API REST → Añadir clave, con permiso <b>solo lectura</b>. Las claves quedan guardadas solo en este navegador.</p>
       <button class="btn" id="sGo">Conectar programa</button> <button class="btn" id="wGo">Conectar WooCommerce</button> <button class="btn g" id="sJson">Cargar copia .json</button> <button class="btn g" id="sDemo">Datos de ejemplo</button>
       <input type="file" id="fJson" accept=".json,application/json" hidden>
-      <p class="note" id="sMsg"></p></section>
+      <p class="note" id="sMsg"></p>
+      <h3 class="oh">Umbrales de alertas</h3><div class="th" id="th"></div></details></section>
   </div>
 </div></main>
 
@@ -172,9 +181,13 @@ const iso=t=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+Stri
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 // ---------- ajustes del usuario ----------
-let T=Object.assign({crit:15,obs:30,ret:3,drop:25,dc:8,mg:45,dead:60},LS.get('ef-panel-umbrales',{}));
-let G=Object.assign({v:4000000,i:1200000},LS.get('ef-panel-metas',{}));
-let FC=LS.get('ef-panel-fijos',null)||[['Arriendo local',700000],['Sueldo vendedora',600000],['Servicios básicos',90000],['Contador',60000],['Marketing y redes',100000],['Web y pasarela',30000]].map(([n,m])=>({n,m}));
+// Valores calculados con el control interno 2026 (may–oct): ver plan a 4 meses
+let T=Object.assign({crit:10,obs:21,ret:2,drop:30,dc:5,mg:55,dead:45},LS.get('ef-panel-umbrales-v2',{}));
+let G=Object.assign({v:5900000,i:3500000},LS.get('ef-panel-metas-v2',{}));
+let FC=LS.get('ef-panel-fijos-v2',null)||[['Arriendo local',1603000],['Gastos comunes y servicios',200000],['Patentes municipales',25000],['Sueldos',630000],['Contabilidad',230000],['Crédito 24 cuotas (hasta oct-2028)',265264],['Crédito 6 cuotas (termina ene-2027)',182606],['Comisiones e intereses tarjeta',50000]].map(([n,m])=>({n,m}));
+const CM=.592; // margen de contribución: lo que queda de cada venta tras costos variables (40,8%: insumos, confección, mercadería, envíos, IVA/PPM, pago a marcas), may–oct 2026
+const PROFIT=300000; // utilidad mensual objetivo
+const PLAN=[['2026-12',3185870,'Navidad'],['2027-01',3185870,'Verano'],['2027-02',3003264,'Termina crédito de 6 cuotas'],['2027-03',3003264,'Vuelta a clases']];
 const TH=[['crit','Stock crítico (días)'],['obs','Stock en observación (días)'],['ret','Devoluciones máx. (%)'],['drop','Caída de producto (%)'],['dc','Descuentos máx. (%)'],['mg','Meta margen propio (%)'],['dead','Sin venta (días)']];
 
 // ---------- datos de ejemplo con la estructura del programa Elefanta ----------
@@ -261,7 +274,7 @@ function build(db){
       if(!p){const id='w:'+(nrm(li.sku)||nrm(li.name));p=PR[id]||(PR[id]={id,name:li.name,sku:li.sku,store:MOTHER,cat:'Solo en la web',price:li.q?li.net/li.q:li.net,costIva:null,stock:null,type:'A pedido',virt:true})}
       o.match.push(p);if(di==null)return;
       const mother=p.store===MOTHER,net=li.net,pr=mother?(p.costIva==null?net*EST:net-(p.costIva||0)*li.q):net*(p.comm||0)/100;
-      D[di].L.push({sid:'w'+o.id,pay:'WooCommerce (sin registrar)',ch:'web',pid:p.id,store:p.store,mother,cat:p.cat||'Sin categoría',q:li.q,gross:net,net,dc:0,pr,cost:mother?net-pr:0,com:mother?0:pr})})});
+      D[di].L.push({sid:'w'+o.id,pay:'Página web (sin anotar)',ch:'web',pid:p.id,store:p.store,mother,cat:p.cat||'Sin categoría',q:li.q,gross:net,net,dc:0,pr,cost:mother?net-pr:0,com:mother?0:pr})})});
   }
   (db.sales||[]).forEach(s=>{const di=DI[String(s.date).slice(0,10)];if(di==null)return;
     const ch=(s.pay=='Pasarela web'||WEB.has(s.id))?'web':'tienda';let legacy=s.disc||0;
@@ -320,7 +333,7 @@ const K=[
  {id:'res',l:'Resultado',f:s=>s.res,fmt:short,sub:()=>'ingreso − gastos fijos',all:1},
  {id:'o',l:'N° de ventas',f:s=>s.o,fmt:int},
  {id:'t',l:'Ticket promedio',f:s=>s.o?s.v/s.o:0,fmt:short,sub:s=>(s.o?s.q/s.o:0).toFixed(1).replace('.',',')+' uds por venta'},
- {id:'web',l:'Ventas web',g:1,f:s=>s.all?s.web/s.all:0,fmt:pp,pt:1,sub:s=>short(s.web)+' por pasarela',all:1},
+ {id:'web',l:'Ventas web',g:1,f:s=>s.all?s.web/s.all:0,fmt:pp,pt:1,sub:s=>short(s.web)+' por la página web',all:1},
  {id:'q',l:'Unidades',g:1,f:s=>s.q,fmt:int},
  {id:'dc',l:'Descuentos',g:1,f:s=>s.dc,fmt:short,inv:1,sub:s=>pp(s.g?s.dc/s.g:0)+' del precio lista'},
  {id:'rt',l:'Devoluciones',g:1,f:s=>s.rt,fmt:short,inv:1,sub:s=>pp(s.v?s.rt/s.v:0)+' de las ventas',all:1},
@@ -341,7 +354,7 @@ function render(){
     const dd=k.pt?`<span class="d ${(k.inv?-x:x)>=0?'up':'dn'}">${x>=0?'▲':'▼'} ${(Math.abs(x)*100).toFixed(1).replace('.',',')} pts</span>`:(b===0&&a===0?'<span class="d">—</span>':dl(x,k.inv));
     return `<button class="kpi" id="k-${k.id}" data-k="${k.id}" aria-expanded="${sel==k.id}"><span class="l">${k.l}</span><span class="big">${k.fmt(a)}</span>${dd}${k.sub?`<span class="l">${esc(k.sub(cur))}</span>`:''}${spark(sv)}</button>`};
   $('kpis').innerHTML=K.filter(k=>!k.g).map(tile).join('');$('kpis2').innerHTML=K.filter(k=>k.g).map(tile).join('');
-  detail();draw();payments(cur);heat();goals();attention();recs();flow();prods(cur);brands(cur);cats(cur);stock();fixed();thr();web();
+  detail();draw();payments(cur);heat();goals();attention();recs();flow();brands(cur);cats(cur);fixed();thr();web();plan();
 }
 function detail(){const el=$('det');if(!sel){el.className='det';return}
   const k=K.find(x=>x.id==sel);let parts='';
@@ -374,35 +387,38 @@ svg.addEventListener('pointermove',e=>{const i=e.target.dataset?.i;if(i==null){t
 svg.addEventListener('pointerleave',()=>tip.style.display='none');
 
 // ---------- paneles ----------
+const payLbl=n=>n=='Pasarela web'?'Página web':n;
 function payments(s){const L=Object.entries(s.pay).sort((a,b)=>b[1]-a[1]),tot=s.v||1;
-  $('pay').innerHTML=L.map(([n,v])=>`<div class="row"><span>${esc(n)}</span><span class="bar"><i style="width:${v/tot*100}%;${n=='Pasarela web'?'background:var(--acc)':''}"></i></span><span class="num">${pp(v/tot)} · ${short(v)}</span></div>`).join('')||'<p class="note">Sin ventas en el periodo.</p>'}
+  $('pay').innerHTML=L.map(([n,v])=>`<div class="row"><span>${esc(payLbl(n))}</span><span class="bar"><i style="width:${v/tot*100}%;${n=='Pasarela web'?'background:var(--acc)':''}"></i></span><span class="num">${pp(v/tot)} · ${short(v)}</span></div>`).join('')||'<p class="note">Sin ventas en el periodo.</p>'}
 function weekday(){const N=D.length-1,sum=Array(7).fill(0),cnt=Array(7).fill(0);for(let i=Math.max(0,N-55);i<=N;i++){const s=agg(i,i),d=D[i].t.getDay();sum[d]+=s.v;cnt[d]++}return sum.map((x,i)=>x/(cnt[i]||1))}
 function heat(){const av=weekday(),mx=Math.max(...av)||1;
   $('heat').innerHTML=[1,2,3,4,5,6,0].map(d=>{const a=av[d]/mx;return `<div style="background:color-mix(in srgb,var(--teal) ${Math.round(12+a*88)}%,transparent);${a>.55?'color:#173739':''}">${DOW[d]}<b>${short(av[d])}</b></div>`}).join('')}
 function mtd(){const N=D.length-1,t=D[N].t;let a=N;while(a>0&&D[a-1].t.getMonth()==t.getMonth())a--;const s=agg(a,N,ALL),dim=new Date(t.getFullYear(),t.getMonth()+1,0).getDate(),el=t.getDate();
   const inc=s.prAll+rentM(true)*el/dim;return{s,dim,el,t,proj:s.v/el*dim,inc,projI:inc/el*dim}}
-function goals(){const m=mtd(),r=m.s.v/G.v,rp=m.proj/G.v,ri=m.projI/G.i;
+const mkey=t=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0');
+const metaV=t=>{const p=PLAN.find(x=>x[0]==mkey(t));return p?Math.round((p[1]+PROFIT)/CM/1e4)*1e4:G.v};
+function goals(){const m=mtd(),GV=metaV(m.t),r=m.s.v/GV,rp=m.proj/GV,ri=m.projI/G.i;
   $('goalSub').textContent=`${MES[m.t.getMonth()]} ${m.t.getFullYear()} · día ${m.el} de ${m.dim} · todo el negocio`;
-  $('goal').innerHTML=`<div style="font-size:28px;font-weight:700">${short(m.s.v)} <span style="font-size:15px;color:var(--mute);font-weight:500">de ${short(G.v)}</span></div>
+  $('goal').innerHTML=`<div style="font-size:28px;font-weight:700">${short(m.s.v)} <span style="font-size:15px;color:var(--mute);font-weight:500">de ${short(GV)}</span></div>
   <div class="meter"><i style="width:${Math.min(100,r*100)}%"></i><u style="left:${m.el/m.dim*100}%"></u></div>
   <div class="row" style="grid-template-columns:1fr auto"><span>Proyección de ventas</span><span class="num"><b>${short(m.proj)}</b> <span class="chip ${rp>=1?'c-g':rp>=.9?'c-o':'c-r'}">${pp(rp)}</span></span></div>
   <div class="row" style="grid-template-columns:1fr auto"><span>Proyección ingreso Elefanta</span><span class="num"><b>${short(m.projI)}</b> <span class="chip ${ri>=1?'c-g':ri>=.9?'c-o':'c-r'}">${pp(ri)}</span></span></div>
-  <div class="row" style="grid-template-columns:1fr auto"><span>Venta diaria necesaria</span><span class="num"><b>${short(Math.max(0,(G.v-m.s.v)/Math.max(1,m.dim-m.el)))}</b></span></div>
+  <div class="row" style="grid-template-columns:1fr auto"><span>Venta diaria necesaria</span><span class="num"><b>${short(Math.max(0,(GV-m.s.v)/Math.max(1,m.dim-m.el)))}</b></span></div>
   <p class="note">La marca coral indica cuánto deberías llevar a esta fecha.</p>`;
   if(document.activeElement!=$('gv'))$('gv').value=G.v.toLocaleString('es-CL');if(document.activeElement!=$('gi'))$('gi').value=G.i.toLocaleString('es-CL')}
 function liq(a,b,days){const s=agg(a,b,ALL);return brandList().map(n=>{const x=s.S[n]||{v:0,pr:0,q:0},c=cfg(n),arr=c.arriendo*days/30.4;return{n,v:x.v,com:x.pr,arr,iva:c.iva?x.v*IVA:0,pago:x.v-x.pr-(c.iva?x.v*IVA:0)-arr,q:x.q}})}
-function attention(){const A=[],N=D.length-1,m=mtd(),rp=m.proj/G.v;
+function attention(){const A=[],N=D.length-1,m=mtd(),rp=m.proj/metaV(m.t);
   A.push(rp<.9?['r',`Proyección del mes ${short(m.proj)}: ${pp(1-rp)} bajo la meta`,'p-goal']:rp<1?['o',`Proyección del mes ${pp(1-rp)} bajo la meta`,'p-goal']:['g',`La proyección del mes supera la meta en ${pp(rp-1)}`,'p-goal']);
   const s30=agg(N-29,N,ALL),p30=agg(N-59,N-30,ALL),mg=s30.mv?s30.own/s30.mv:0;
   if(s30.res<0)A.push(['r',`Resultado de 30 días negativo: ${short(s30.res)} después de gastos fijos`,'p-fixed']);
-  if(mg<T.mg/100)A.push([mg<T.mg/100-.05?'r':'o',`Margen de productos propios ${pp(mg)}, bajo tu meta de ${T.mg}%`,'p-prod']);
+  if(mg<T.mg/100)A.push([mg<T.mg/100-.05?'r':'o',`Margen de productos propios ${pp(mg)}, bajo tu meta de ${T.mg}%`,'p-cat']);
   const crit=Object.values(PR).filter(p=>{const c=cover(p.id);return c!=null&&c<T.crit&&(+p.stock||0)>=0&&isFinite(c)});
-  if(crit.length)A.push(['r',`${crit.length} producto${crit.length>1?'s':''} con menos de ${T.crit} días de stock: ${crit.slice(0,3).map(p=>p.name).join(', ')}`,'p-stock']);
+  if(crit.length)A.push(['r',`${crit.length} producto${crit.length>1?'s':''} con menos de ${T.crit} días de stock: ${crit.slice(0,3).map(p=>p.name).join(', ')}`,'p-att']);
   const dead=Object.values(PR).filter(p=>(+p.stock||0)>0&&lastSale(p.id)>=T.dead);
   const deadCap=dead.filter(p=>p.store==MOTHER).reduce((a,p)=>a+(+p.stock||0)*(+p.costIva||0),0);
-  if(dead.length)A.push(['o',`${dead.length} producto${dead.length>1?'s':''} sin ventas en ${T.dead} días${deadCap?' · '+short(deadCap)+' de capital propio detenido':''}`,'p-stock']);
+  if(dead.length)A.push(['o',`${dead.length} producto${dead.length>1?'s':''} sin ventas en ${T.dead} días${deadCap?' · '+short(deadCap)+' de capital propio detenido':''}`,'p-att']);
   const drops=Object.entries(p30.P).map(([pid,b])=>({p:PR[pid],b:b.v,a:(s30.P[pid]||{}).v||0})).filter(x=>x.p&&x.b>30000&&x.a/x.b<1-T.drop/100).sort((x,y)=>(x.a/x.b)-(y.a/y.b));
-  if(drops.length)A.push(['o',`${drops.length} producto${drops.length>1?'s':''} vende${drops.length>1?'n':''} más de ${T.drop}% menos que el mes anterior: ${drops.slice(0,3).map(x=>x.p.name+' ('+pc(x.a/x.b-1)+')').join(', ')}`,'p-prod']);
+  if(drops.length)A.push(['o',`${drops.length} producto${drops.length>1?'s':''} vende${drops.length>1?'n':''} más de ${T.drop}% menos que el mes anterior: ${drops.slice(0,3).map(x=>x.p.name+' ('+pc(x.a/x.b-1)+')').join(', ')}`,'p-cat']);
   const rr=s30.v?s30.rt/s30.v:0;if(rr>T.ret/100)A.push(['o',`Devoluciones en ${pp(rr)} de las ventas (tu máximo: ${T.ret}%)`,'k-rt']);
   const dr=s30.g?s30.dc/s30.g:0;if(dr>T.dc/100)A.push(['o',`Descuentos equivalen al ${pp(dr)} del precio lista (tu máximo: ${T.dc}%)`,'k-dc']);
   liq(N-m.el+1,N,m.el).filter(x=>x.pago<0).forEach(x=>A.push(['r',`${x.n} vende menos que su arriendo este mes: te debería ${short(-x.pago)}`,'p-brands']));
@@ -411,7 +427,7 @@ function attention(){const A=[],N=D.length-1,m=mtd(),rp=m.proj/G.v;
     if(late.length)A.push(['o',`${late.length} venta${late.length>1?'s':''} web se anotaron con 2 o más días de atraso`,'p-web'])}
   const gw=s30.web/(p30.web||1)-1;if(s30.web)A.push([gw>=0?'g':'o',`Ventas web ${gw>=0?'crecen':'caen'} ${pc(gw)} en 30 días (${pp(s30.web/(s30.all||1))} del total)`,'k-web']);
   const o={r:0,o:1,g:2};A.sort((a,b)=>o[a[0]]-o[b[0]]);
-  $('att').innerHTML=A.map(([l,t,go])=>`<button class="al" data-go="${go}"><span class="dot ${l}"></span><span>${esc(t)}</span><span aria-hidden="true">›</span></button>`).join('')}
+  $('att').innerHTML=A.slice(0,4).map(([l,t,go])=>`<button class="al" data-go="${go}"><span class="dot ${l}"></span><span>${esc(t)}</span><span aria-hidden="true">›</span></button>`).join('')}
 function recs(){const N=D.length-1,s=agg(N-29,N,ALL),p=agg(N-59,N-30,ALL),R=[];
   if(WOO.length){const from=iso(D[Math.max(0,N-29)].t),mi=WM.filter(x=>x.st!='ok'&&x.o.date>=from).length,tot=WM.filter(x=>x.o.date>=from).length;
     if(mi)R.push(['Anota las ventas web el mismo día',`${mi} de ${tot} pedidos web del mes se anotaron tarde o no se anotaron. Eso descuadra stock, liquidaciones de marcas y caja. Fija una hora diaria para pasarlos al programa, o automatiza el traspaso desde WooCommerce.`])}
@@ -427,13 +443,14 @@ function recs(){const N=D.length-1,s=agg(N-29,N,ALL),p=agg(N-59,N-30,ALL),R=[];
   if(cap>0)R.push(['Libera caja detenida',`Hay ${short(cap)} invertidos en ${dead.length} producto${dead.length>1?'s':''} propio${dead.length>1?'s':''} sin venta en ${T.dead} días. Liquídalos en un pack o con descuento, y no repongas hasta que roten.`]);
   const bs=brandList().map(n=>({n,v:(s.S[n]||{}).v||0})).sort((a,b)=>b.v-a.v),tb=bs.reduce((a,b)=>a+b.v,0);
   if(bs[0]&&tb&&bs[0].v/tb>.4)R.push(['Reduce la dependencia de una marca',`${bs[0].n} concentra ${pp(bs[0].v/tb)} de las ventas de marcas. Si se va, se pierde comisión y tráfico: suma 1 o 2 marcas complementarias.`]);
-  const card=((s.pay['Débito']||0)+(s.pay['Pasarela web']||0))/(s.v||1);R.push(['Considera el costo de cobrar',`${pp(card)} se cobra con tarjeta o pasarela. Cada 1% de comisión cuesta unos ${short(s.v*card*.01)} al mes: compara tarifas al elegir banco y POS.`]);
-  $('rec').innerHTML=R.slice(0,6).map(([t,x],i)=>`<div class="rec"><i>${i+1}</i><span><b>${esc(t)}</b>${esc(x)}</span></div>`).join('')}
-function flow(){const M=months(6),rows=M.map(m=>{const s=agg(m.a,m.b,ALL),days=m.b-m.a+1,lq=liq(m.a,m.b,30.4);
-    const pago=lq.reduce((a,x)=>a+x.pago,0),iva=Math.max(0,s.mv*IVA/(1+IVA)-s.pi),fx=fixM(),net=s.v-pago-s.pu-fx-iva;return{m,in:s.v,pago,pu:s.pu,fx,iva,net}});
-  const mx=Math.max(...rows.map(r=>Math.abs(r.net)))||1;let acc=0;
-  $('flowBars').innerHTML=rows.map(r=>{const h=Math.abs(r.net)/mx*48;return `<div title="${esc(r.m.full)}: ${money(r.net)}"><span style="position:absolute;left:15%;width:70%;${r.net>=0?'bottom:50%':'top:50%'};height:${h}%;background:${r.net>=0?'var(--pos)':'var(--neg)'}"></span></div>`}).join('');
-  $('flow').innerHTML=`<thead><tr><th>Mes</th><th class="num">Entradas</th><th class="num">Pago marcas</th><th class="num hide-s">Compras</th><th class="num hide-s">Fijos + IVA</th><th class="num">Neto</th><th class="num">Acum.</th></tr></thead><tbody>${rows.map(r=>{acc+=r.net;return `<tr><td>${esc(r.m.full)}</td><td class="num">${short(r.in)}</td><td class="num">${short(-r.pago)}</td><td class="num hide-s">${short(-r.pu)}</td><td class="num hide-s">${short(-r.fx-r.iva)}</td><td class="num"><b style="color:${r.net>=0?'var(--pos)':'var(--neg)'}">${short(r.net)}</b></td><td class="num">${short(acc)}</td></tr>`}).join('')}</tbody>`}
+  const card=((s.pay['Débito']||0)+(s.pay['Pasarela web']||0))/(s.v||1);R.push(['Considera el costo de cobrar',`${pp(card)} se cobra con tarjeta o en la página web. Cada 1% de comisión cuesta unos ${short(s.v*card*.01)} al mes: compara tarifas al elegir banco y POS.`]);
+  $('rec').innerHTML=R.slice(0,3).map(([t,x],i)=>`<div class="rec"><i>${i+1}</i><span><b>${esc(t)}</b>${esc(x)}</span></div>`).join('')}
+function flow(){const rows=months(3).map(m=>{const s=agg(m.a,m.b,ALL),lq=liq(m.a,m.b,30.4),pago=lq.reduce((a,x)=>a+x.pago,0),iva=Math.max(0,s.mv*IVA/(1+IVA)-s.pi);
+    return{m,net:s.v-pago-s.pu-fixM()-iva,in:s.v}});
+  const mx=Math.max(...rows.map(r=>Math.abs(r.net)),1),tot=rows.reduce((a,r)=>a+r.net,0);
+  $('flowSub').innerHTML=`Últimos 3 meses · acumulado <b style="color:${tot>=0?'var(--pos)':'var(--neg)'}">${esc(short(tot))}</b>`;
+  $('flowBars').innerHTML=rows.map(r=>{const h=Math.abs(r.net)/mx*36,pos=r.net>=0,c=pos?'var(--pos)':'var(--neg)';
+    return `<div class="fcol" title="${esc(r.m.full)}: entradas ${esc(money(r.in))}, neto ${esc(money(r.net))}"><em>${esc(r.m.lab)}${r.m.full.includes('curso')?' (en curso)':''}</em><div class="fplot"><span style="${pos?'bottom':'top'}:50%;height:${h}%;background:${c}"></span><b style="color:${c};${pos?'bottom':'top'}:calc(50% + ${h}% + 4px)">${esc(short(r.net))}</b></div></div>`}).join('')}
 function prods(cur){const N=D.length-1,s30=agg(N-29,N,ALL);
   let rows=Object.values(PR).filter(p=>sfOk({mother:p.store==MOTHER,store:p.store})).map(p=>{const x=cur.P[p.id]||{v:0,pr:0,q:0},u30=(s30.P[p.id]||{}).q||0,cv=cover(p.id),ls=lastSale(p.id);return{p,n:p.name,q:x.q,v:x.v,pr:x.pr,m:x.v?x.pr/x.v:(p.store==MOTHER?((p.price-(p.costIva||0))/(p.price||1)):(p.comm||0)/100),st:+p.stock||0,cv,u30,ls}});
   const byPr=[...rows].sort((a,b)=>b.pr-a.pr),star=new Set(byPr.slice(0,5).filter(r=>r.pr>0).map(r=>r.p.id)),uq=[...rows].map(r=>r.u30).sort((a,b)=>a-b),q75=uq[Math.floor(uq.length*.75)]||0,q50=uq[Math.floor(uq.length*.5)]||0;
@@ -455,21 +472,33 @@ function stock(){const N=D.length-1,s30=agg(N-29,N,ALL);
   const cap=Object.values(PR).filter(p=>p.store==MOTHER).reduce((a,p)=>a+Math.max(0,+p.stock||0)*(+p.costIva||0),0);
   $('stockSub').textContent=`Capital en stock propio: ${money(cap)} · productos con menos de ${T.obs} días de stock`;
   $('alerts').innerHTML=L.length?L.slice(0,12).map(x=>`<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><span>${esc(x.p.name)} <small style="color:var(--mute)">· ${esc(x.p.store)}</small><br><span class="note" style="margin:0">Stock ${x.p.stock} · vende ${x.r.toFixed(1).replace('.',',')}/día · ${x.p.store==MOTHER?'reponer':'pedir a la marca'} ~${Math.max(0,Math.ceil(x.r*45-x.p.stock))} uds</span></span>${covChip(x.c)}</div>`).join(''):`<p class="note">Todo el inventario cubre más de ${T.obs} días.</p>`}
-function fixed(){const N=D.length-1,s=agg(N-29,N,ALL),rent=rentM(true);
-  $('fixed').innerHTML=FC.map((f,i)=>`<div class="row" style="grid-template-columns:minmax(0,1fr) minmax(0,.8fr) auto"><span>${esc(f.n)}</span><span class="bar"><i style="width:${f.m/Math.max(...FC.map(x=>x.m),1)*100}%;background:var(--tealD)"></i></span><input inputmode="numeric" data-f="${i}" value="${(+f.m).toLocaleString('es-CL')}" aria-label="${esc(f.n)}"></div>`).join('')+`<div class="row" style="grid-template-columns:1fr auto"><b>Total mensual</b><b class="num">${money(fixM())}</b></div>`;
-  const varInc=s.prAll,need=Math.max(0,fixM()-rent),ratio=need?varInc/need:9;
-  $('be').innerHTML=`<div class="meter"><i style="width:${Math.min(100,ratio/1.5*100)}%"></i><u style="left:${100/1.5}%"></u></div>
-  <p style="margin:4px 0;font-size:14px">Los arriendos de marcas (${short(rent)}) cubren ${pp(rent/(fixM()||1))} de tus gastos fijos. El resto (${short(need)}) lo deben pagar margen y comisiones: en 30 días generaron <b>${short(varInc)}</b> <span class="chip ${ratio>=1.2?'c-g':ratio>=1?'c-o':'c-r'}">${ratio>=1?'cubre ':'falta '}${pp(Math.abs(ratio-1))}</span></p><p class="note">La marca coral es el punto de equilibrio.</p>`}
+const PAL=['#5a9ba0','#7fc4c9','#b49e7e','#e8836b','#3f7a7e','#d6c4a8','#a9dadd','#f2b8a6','#8fb8a0','#c9a98a'];
+function donut(parts,center,sub){const C=2*Math.PI*40,tot=parts.reduce((a,p)=>a+Math.max(0,p.v),0)||1;let off=0;
+  return `<svg viewBox="0 0 100 100" class="dn" role="img"><circle cx="50" cy="50" r="40" fill="none" stroke="var(--line)" stroke-width="13"/>${parts.map(p=>{const l=Math.max(0,p.v)/tot*C,g=parts.length>1?Math.min(.8,l/3):0,c=`<circle cx="50" cy="50" r="40" fill="none" stroke="${p.c}" stroke-width="13" stroke-dasharray="${Math.max(0,l-g)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 50 50)"><title>${esc(p.n)}: ${esc(money(p.v))}</title></circle>`;off+=l;return c}).join('')}<text x="50" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">${esc(center)}</text><text x="50" y="62" text-anchor="middle" font-size="6.5" fill="var(--mute)">${esc(sub)}</text></svg>`}
+function fixed(){const N=D.length-1,s=agg(N-29,N,ALL),rent=rentM(true),fx=fixM()||1;
+  $('fxDonut').innerHTML=donut(FC.map((f,i)=>({n:f.n,v:+f.m||0,c:PAL[i%PAL.length]})),short(fixM()),'gastos fijos al mes');
+  if(!$('fixed').contains(document.activeElement))$('fixed').innerHTML=FC.map((f,i)=>`<div class="fxr"><i style="background:${PAL[i%PAL.length]}"></i><span>${esc(f.n)}<small>${esc(pp((+f.m||0)/fx))}</small></span><input inputmode="numeric" data-f="${i}" value="${(+f.m).toLocaleString('es-CL')}" aria-label="${esc(f.n)}"></div>`).join('');
+  const varInc=Math.max(0,s.prAll),cov=(rent+varInc)/fx,miss=Math.max(0,fx-rent-varInc);
+  const parts=[{n:'Arriendos de marcas',v:Math.min(rent,fx),c:'var(--tan)'},{n:'Margen y comisiones (30 días)',v:Math.min(varInc,Math.max(0,fx-rent)),c:'var(--tealD)'},{n:'Falta para cubrir',v:miss,c:'var(--neg)'}];
+  $('be').innerHTML=donut(parts,pp(cov).replace(',0%','%'),cov>=1?'cubierto':'de gastos cubiertos')+`<div class="fxl"><span><i style="background:var(--tan)"></i>Arriendos de marcas ${esc(short(rent))}</span><span><i style="background:var(--tealD)"></i>Margen y comisiones ${esc(short(varInc))}</span>${miss?`<span><i style="background:var(--neg)"></i>Falta ${esc(short(miss))}</span>`:`<span><i style="background:var(--pos)"></i>Sobran ${esc(short(rent+varInc-fx))}</span>`}</div>`}
 function thr(){if($('th').dataset.done)return;$('th').dataset.done=1;$('th').innerHTML=TH.map(([k,l])=>`<label>${l}<input inputmode="numeric" data-t="${k}" value="${T[k]}"></label>`).join('')}
-function web(){const el=$('webc');if(!WOO.length){$('webSub').textContent='';el.innerHTML='<p class="note">Conecta WooCommerce en "Fuente de datos" para cruzar los pedidos de la página con el programa de ventas.</p>';return}
-  const N=D.length-1,from=iso(D[Math.max(0,N-29)].t),L=WM.filter(x=>x.o.date>=from).sort((a,b)=>a.o.date<b.o.date?1:-1);
-  const n=k=>L.filter(x=>x.st==k),miss=n('miss'),late=n('late'),ok=n('ok'),mt=miss.reduce((a,x)=>a+x.o.items_t,0);
-  $('webSub').textContent='Pedidos de la página de los últimos 30 días, comparados con lo anotado en el programa (por monto y fecha)';
-  el.innerHTML=`<div class="wsum"><div><b>${L.length}</b>pedidos web</div><div><b style="color:var(--pos)">${ok.length}</b>anotados a tiempo</div><div><b style="color:var(--wrn)">${late.length}</b>anotados con 2+ días de atraso</div><div><b style="color:var(--neg)">${miss.length}</b>sin anotar · ${short(mt)}</div></div>
-  <div class="scroll"><table><thead><tr><th>Fecha</th><th class="hide-s">Pedido</th><th>Productos</th><th class="num">Monto</th><th>En el programa</th></tr></thead><tbody>${L.slice(0,showWeb?L.length:12).map(x=>`<tr><td>${x.o.date.slice(8,10)}/${x.o.date.slice(5,7)}</td><td class="hide-s">#${esc(x.o.num)}</td><td>${esc(x.o.items.map(i=>(i.q>1?i.q+'× ':'')+i.name).join(', '))}</td><td class="num">${short(x.o.items_t)}</td><td>${x.st=='miss'?'<span class="chip c-r">Falta</span>':x.st=='late'?`<span class="chip c-o">${x.lag} días después</span>`:'<span class="chip c-g">Anotado</span>'}${x.st!='miss'&&x.pay!='Pasarela web'?`<small>como ${esc(x.pay)}</small>`:''}</td></tr>`).join('')}</tbody></table></div>`+(L.length>12?`<button class="btn g" id="moreWeb" style="margin-top:10px">${showWeb?'Ver menos':'Ver los '+L.length}</button>`:'')}
+function plan(){const m=mtd(),mk=mkey(m.t),P=PLAN.find(x=>x[0]==mk),fx=P?P[1]:fixM(),meta=(fx+PROFIT)/CM,be=fx/CM,should=meta*m.el/m.dim,res=m.proj*CM-fx,gap=m.s.v-should,need=Math.max(0,(meta-m.s.v)/Math.max(1,m.dim-m.el)),mx=Math.max(m.s.v,should,1);
+  $('planSub').textContent=`${MES[m.t.getMonth()]} ${m.t.getFullYear()} · día ${m.el} de ${m.dim} · meta para ganar ${short(PROFIT)} al mes: vender ${short(meta)}`;
+  const c=gap>=0?'var(--pos)':'var(--neg)',rc=res>=PROFIT?'c-g':res>=0?'c-o':'c-r';
+  $('plan').innerHTML=`<div class="pcmp"><div class="row" style="grid-template-columns:8.5em minmax(0,1fr) auto"><span>Llevas</span><span class="bar" style="height:18px"><i style="width:${m.s.v/mx*100}%;background:${c}"></i></span><b class="num">${short(m.s.v)}</b></div>
+  <div class="row" style="grid-template-columns:8.5em minmax(0,1fr) auto"><span>Deberías llevar</span><span class="bar" style="height:18px"><i style="width:${should/mx*100}%;background:var(--tealD)"></i></span><b class="num">${short(should)}</b></div></div>
+  <div class="pstat"><div><b style="color:${c}">${gap>=0?'+':''}${short(gap)}</b>${gap>=0?'sobre':'bajo'} lo necesario a hoy</div><div><b>${short(need)}</b>venta diaria para cumplir</div><div><span class="chip ${rc}" style="font-size:20px;padding:4px 12px">${short(res)}</span><br>resultado proyectado (objetivo ${short(PROFIT)})</div></div>`}
+function web(){const F=c=>l=>sfOk(l)&&l.ch==c,cur={t:agg(...W.cur,F('tienda')),w:agg(...W.cur,F('web'))},prev={t:agg(...W.prev,F('tienda')),w:agg(...W.prev,F('web'))},tot=cur.t.v+cur.w.v||1;
+  const lab={d:'Hoy vs ayer',s:'Últimos 7 días vs 7 anteriores',m:'Últimos 30 días vs 30 anteriores'}[per];
+  $('webSub').textContent=lab+' · cada venta se cuenta una sola vez, aunque esté en la web y anotada en el programa';
+  const card=(n,a,b,col)=>`<div class="wch"><span class="l">${n}</span><b>${esc(short(a.v))}</b>${dl(a.v/b.v-1)}<span class="wsh"><i style="width:${a.v/tot*100}%;background:${col}"></i></span><small>${esc(pp(a.v/tot))} de las ventas · ${a.o} ventas · ticket ${esc(short(a.o?a.v/a.o:0))}</small></div>`;
+  const M=months(3).map(m=>({m,t:agg(m.a,m.b,F('tienda')).v,w:agg(m.a,m.b,F('web')).v})),mx=Math.max(...M.map(x=>Math.max(x.t,x.w)),1);
+  $('webc').innerHTML=`<div class="wcards">${card('Tienda física',cur.t,prev.t,'var(--tealD)')}${card('Página web',cur.w,prev.w,'var(--acc)')}</div>
+  <div class="wmon">${M.map(x=>`<div><div class="wpair"><span style="height:${x.t/mx*100}%;background:var(--tealD)" title="Tienda ${esc(money(x.t))}"><b>${esc(short(x.t))}</b></span><span style="height:${x.w/mx*100}%;background:var(--acc)" title="Web ${esc(money(x.w))}"><b>${esc(short(x.w))}</b></span></div><em>${esc(x.m.lab)}${x.m.full.includes('curso')?' (en curso)':''}</em></div>`).join('')}</div>
+  <div class="leg"><span><b style="background:var(--tealD)"></b>Tienda física</span><span><b style="background:var(--acc)"></b>Página web</span></div>`}
 function setSrc(){const t=SRC.at?new Date(SRC.at).toLocaleString('es-CL',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
   const m={live:`● <b>En vivo</b> · ${t}`,json:`<b>Copia .json</b> · ${t}`,demo:'<b>Datos de ejemplo</b>'}[SRC.kind];$('src').innerHTML=m+(WSRC=='live'?' · WooCommerce ●':'');
-  $('srcSub').textContent={live:'Conectado al servidor de Elefanta; se actualiza cada minuto.',json:'Leyendo una copia exportada del programa (Menú → Exportar copia).',demo:'Datos de ejemplo con la estructura real del programa. Conecta el servidor o carga una copia para ver tus números.'}[SRC.kind]}
+  $('srcSub').textContent={live:'Conectado en vivo al programa de ventas · se actualiza cada minuto',json:'Leyendo una copia .json del programa',demo:'Sin conexión: datos de ejemplo'}[SRC.kind]}
 
 // ---------- fuente de datos ----------
 const DEF_URL='https://script.google.com/macros/s/AKfycbzf9h4H5HChQ_j87qVjB2z4jza7awnkmwky1qACxiOaAPJrxAqIQVrqkmOV6H8fYEVj/exec',DEF_KEY='Elefantadis1'; // mismo servidor que el programa de ventas
@@ -509,13 +538,11 @@ $('sDemo').addEventListener('click',()=>{clearInterval(timer);timer=null;const d
 const seg=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));fn(b.dataset.v);render()});
 seg('per',v=>per=v);seg('chn',v=>chn=v);$('sf').addEventListener('change',e=>{sf=e.target.value;render()});
 ['kpis','kpis2'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('.kpi');if(!b)return;sel=sel==b.dataset.k?null:b.dataset.k;render();if(sel)$('det').scrollIntoView({block:'nearest'})}));
-$('prod').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.s;sortD=sortK==k?-sortD:(k=='n'?1:-1);sortK=k;render()});
-$('more').addEventListener('click',()=>{showAll=!showAll;render()});
 $('att').addEventListener('click',e=>{const b=e.target.closest('.al');if(!b)return;const el=$(b.dataset.go);if(!el)return;el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')});
-$('fixed').addEventListener('change',e=>{const i=e.target.dataset.f;if(i==null)return;FC[i].m=+e.target.value.replace(/\D/g,'')||0;LS.set('ef-panel-fijos',FC);render()});
-$('th').addEventListener('change',e=>{const k=e.target.dataset.t;if(!k)return;const v=parseFloat(e.target.value.replace(',','.'));if(v>=0){T[k]=v;LS.set('ef-panel-umbrales',T)}render()});
-$('gv').addEventListener('change',e=>{G.v=+e.target.value.replace(/\D/g,'')||G.v;LS.set('ef-panel-metas',G);render()});
-$('gi').addEventListener('change',e=>{G.i=+e.target.value.replace(/\D/g,'')||G.i;LS.set('ef-panel-metas',G);render()});
+$('fixed').addEventListener('change',e=>{const i=e.target.dataset.f;if(i==null)return;FC[i].m=+e.target.value.replace(/\D/g,'')||0;LS.set('ef-panel-fijos-v2',FC);render()});
+$('th').addEventListener('change',e=>{const k=e.target.dataset.t;if(!k)return;const v=parseFloat(e.target.value.replace(',','.'));if(v>=0){T[k]=v;LS.set('ef-panel-umbrales-v2',T)}render()});
+$('gv').addEventListener('change',e=>{G.v=+e.target.value.replace(/\D/g,'')||G.v;LS.set('ef-panel-metas-v2',G);render()});
+$('gi').addEventListener('change',e=>{G.i=+e.target.value.replace(/\D/g,'')||G.i;LS.set('ef-panel-metas-v2',G);render()});
 
 // ---------- inicio ----------
 {const db=demoDB();WOO=demoWoo(db);WSRC='demo';build(db)}setSrc();render();if(location.hash=='#monitor')setMon(true);
