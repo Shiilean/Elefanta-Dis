@@ -85,14 +85,27 @@ td small{display:block;color:var(--mute);font-size:12px}
 .srcf label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
 .scroll{overflow-x:auto}
 .flash{animation:fl 1.2s}@keyframes fl{0%{box-shadow:0 0 0 3px var(--acc)}100%{box-shadow:0 0 0 0 transparent}}
+
+.mbtn{all:unset;cursor:pointer;background:color-mix(in srgb,var(--bandInk) 14%,transparent);color:var(--bandInk);padding:8px 14px;border-radius:10px;font-size:14px;font-weight:600}
+.mbtn:focus-visible{outline:2px solid var(--acc)}
+.conn{display:none;margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#fff;color:#8a2a2a;font-size:14px;border-left:4px solid var(--neg)}.conn.on{display:block}.conn button{all:unset;cursor:pointer;font-weight:700;text-decoration:underline;margin-left:8px}
+.clock{display:none;font-weight:700;font-size:22px;font-variant-numeric:tabular-nums}
+.wsum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.wsum div{background:var(--bg);border-radius:12px;padding:10px;font-size:12.5px;color:var(--mute)}.wsum b{display:block;font-size:24px;color:var(--ink)}
+body.mon .clock{display:inline}
+body.mon main .p:not(.ms),body.mon #sf,body.mon #chn,body.mon .det,body.mon .glab,body.mon #kpis2{display:none}
+body.mon .kpi .big{font-size:clamp(22px,2.3vw,38px)}body.mon .kpi .l{font-size:14px}
+body.mon h1{font-size:clamp(36px,4.6vw,66px)}body.mon .al{font-size:16px;padding:12px 4px}
+body.mon .fig{min-height:clamp(300px,40vh,520px)}
 @media(max-width:900px){.p,.p.w8,.p.w6{grid-column:span 12}}
-@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{min-height:240px}table{font-size:13px}.hide-s{display:none}.heat{gap:3px}.heat div{padding:8px 1px;font-size:11px}.heat b{font-size:11px}}
+@media(max-width:600px){.wsum{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{min-height:240px}table{font-size:13px}.hide-s{display:none}.heat{gap:3px}.heat div{padding:8px 1px;font-size:11px}.heat b{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.kpi{transition:none}.flash{animation:none}}
 </style>
 </head>
 <body>
 <header class="band top"><div class="wrap">
-  <div class="brandrow"><img src="data:image/png;base64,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" alt=""><span class="brand">Elefanta</span><span style="font-size:14px;opacity:.85">Panel de gestión</span><span class="sp"></span><span class="src" id="src">Cargando…</span></div>
+  <div class="brandrow"><img src="data:image/png;base64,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" alt=""><span class="brand">Elefanta</span><span style="font-size:14px;opacity:.85">Panel de gestión</span><span class="sp"></span><span class="clock" id="clock"></span><span class="src" id="src">Cargando…</span><button class="mbtn" id="monBtn">Modo monitor</button></div>
+  <div class="conn" id="conn" role="alert"></div>
   <h1 id="ttl">Preparando el panel…</h1>
   <div class="ctrl">
     <div class="seg" id="per" role="group" aria-label="Periodo"><button data-v="d" aria-pressed="false">Día</button><button data-v="s" aria-pressed="false">Semana</button><button data-v="m" aria-pressed="true">Mes</button></div>
@@ -107,21 +120,22 @@ td small{display:block;color:var(--mute);font-size:12px}
 
 <main class="band"><div class="wrap">
   <div class="grid">
-    <section class="p w8" id="p-att"><h2>Requiere atención</h2><p class="s">Alertas según tus umbrales · toca una para ir al detalle</p><div id="att"></div></section>
-    <section class="p" id="p-goal"><h2>Meta del mes</h2><p class="s" id="goalSub"></p><div id="goal"></div>
+    <section class="p w8 ms" id="p-att"><h2>Requiere atención</h2><p class="s">Alertas según tus umbrales · toca una para ir al detalle</p><div id="att"></div></section>
+    <section class="p ms" id="p-goal"><h2>Meta del mes</h2><p class="s" id="goalSub"></p><div id="goal"></div>
       <div class="gin"><label>Meta de ventas<input id="gv" inputmode="numeric"></label><label>Meta ingreso Elefanta<input id="gi" inputmode="numeric"></label></div></section>
 
-    <section class="p w8" id="p-trend"><h2>Ventas e ingreso de Elefanta</h2><p class="s" id="trendSub"></p>
+    <section class="p w8 ms" id="p-trend"><h2>Ventas e ingreso de Elefanta</h2><p class="s" id="trendSub"></p>
       <div class="fig" id="fig"><svg id="chart"></svg><div class="tip" id="tip"></div></div>
       <div class="leg"><span><b style="background:var(--teal)"></b>Productos propios</span><span><b style="background:var(--tan)"></b>Marcas en consignación</span><span><b style="background:var(--acc);border-radius:50%"></b>Ingreso Elefanta</span></div>
     </section>
-    <section class="p" id="p-pay"><h2>Medios de pago</h2><p class="s">Del periodo seleccionado</p><div id="pay"></div>
+    <section class="p ms" id="p-pay"><h2>Medios de pago</h2><p class="s">Del periodo seleccionado</p><div id="pay"></div>
       <h2 style="margin-top:18px">Por día de la semana</h2><p class="s">Venta promedio, últimas 8 semanas</p><div class="heat" id="heat"></div></section>
 
     <section class="p w6" id="p-rec"><h2>Recomendaciones</h2><p class="s">Marketing y finanzas, a partir de tus datos</p><div id="rec"></div></section>
     <section class="p w6" id="p-flow"><h2>Flujo de caja</h2><p class="s">Últimos 6 meses · entradas menos salidas</p><div class="flow" id="flowBars"></div><div class="scroll"><table id="flow"></table></div>
       <p class="note">Estimado: pagos a marcas según liquidación (ventas − comisión − IVA si aplica − arriendo), compras de stock propio con IVA, gastos fijos y IVA de ventas propias menos IVA de compras.</p></section>
 
+    <section class="p w12" id="p-web"><h2>Ventas web: WooCommerce vs programa</h2><p class="s" id="webSub"></p><div id="webc"></div></section>
     <section class="p w12" id="p-prod"><h2>Rentabilidad por producto</h2><p class="s">Lo que cada producto deja a Elefanta en el periodo · toca un encabezado para ordenar</p>
       <div class="scroll"><table id="prod"></table></div><button class="btn g" id="more" style="margin-top:10px">Ver todos</button></section>
 
@@ -134,7 +148,9 @@ td small{display:block;color:var(--mute);font-size:12px}
     <section class="p w6" id="p-th"><h2>Umbrales de alertas</h2><p class="s">Defínelos tú; se guardan en este navegador</p><div class="th" id="th"></div></section>
     <section class="p w6" id="p-src"><h2>Fuente de datos</h2><p class="s" id="srcSub"></p>
       <div class="srcf"><label>Servidor (URL /exec)<input id="sUrl" placeholder="https://script.google.com/macros/s/…/exec"></label><label>Clave<input id="sKey" type="password" autocomplete="off"></label></div>
-      <button class="btn" id="sGo">Conectar en vivo</button> <button class="btn g" id="sJson">Cargar copia .json</button> <button class="btn g" id="sDemo">Datos de ejemplo</button>
+      <div class="srcf"><label>Página web (WooCommerce)<input id="wSite" placeholder="https://tutienda.cl"></label><label>Clave de cliente (ck_…)<input id="wCk" type="password" autocomplete="off"></label><label>Clave secreta (cs_…)<input id="wCs" type="password" autocomplete="off"></label></div>
+      <p class="note" style="margin-top:0">En WordPress: WooCommerce → Ajustes → Avanzado → API REST → Añadir clave, con permiso <b>solo lectura</b>. Las claves quedan guardadas solo en este navegador.</p>
+      <button class="btn" id="sGo">Conectar programa</button> <button class="btn" id="wGo">Conectar WooCommerce</button> <button class="btn g" id="sJson">Cargar copia .json</button> <button class="btn g" id="sDemo">Datos de ejemplo</button>
       <input type="file" id="fJson" accept=".json,application/json" hidden>
       <p class="note" id="sMsg"></p></section>
   </div>
@@ -203,8 +219,25 @@ function demoDB(){
   return{stores,categories:[...new Set(products.map(p=>p.cat))],products,sales,purchases,devoluciones,storeConfig,trash:[],lastModified:new Date().toISOString()};
 }
 
+function demoWoo(db){let seed=77;const R=()=>(seed=seed*16807%2147483647)/2147483647,P={};db.products.forEach(p=>P[p.id]=p);const out=[];
+  const sh=(d,n)=>{const t=new Date(d+'T12:00');t.setDate(t.getDate()-n);return iso(t)};
+  db.sales.filter(s=>s.pay=='Pasarela web').forEach(s=>{if(R()<.05)return;const r=R(),lag=r<.65?0:r<.8?1:r<.92?2:3+Math.floor(R()*3);
+    const items=s.items.map(it=>{const p=P[it.pid];return{name:p.name,sku:p.sku,q:it.qty,net:p.price*it.qty*(1-(it.disc||0)/100)}});out.push({id:s.id,date:sh(s.date,lag),items,items_t:items.reduce((a,b)=>a+b.net,0)})});
+  const today=new Date();for(let d=200;d>=0;d--){if(R()>.13)continue;const t=new Date(today);t.setDate(t.getDate()-d);const p=db.products[Math.floor(R()*db.products.length)];
+    const items=[{name:p.name,sku:p.sku,q:1,net:p.price}];out.push({id:90000+d,date:iso(t),items,items_t:p.price})}
+  out.sort((a,b)=>a.date<b.date?-1:1).forEach((o,i)=>o.num=String(2001+i));return out}
+async function fetchWoo(site,ck,cs){const after=new Date(Date.now()-400*864e5).toISOString().slice(0,19),out=[];
+  for(let pg=1;pg<=40;pg++){const u=`${site.replace(/\/+$/,'')}/wp-json/wc/v3/orders?per_page=100&page=${pg}&after=${after}&status=processing,completed&consumer_key=${encodeURIComponent(ck)}&consumer_secret=${encodeURIComponent(cs)}`;
+    const r=await fetch(u);if(!r.ok)throw new Error('WooCommerce respondió '+r.status);const j=await r.json();if(!Array.isArray(j))throw new Error('respuesta inesperada');
+    j.forEach(o=>{const items=(o.line_items||[]).map(li=>({name:String(li.name||''),sku:String(li.sku||''),q:+li.quantity||0,net:(+li.total||0)+(+li.total_tax||0)}));
+      out.push({id:o.id,num:String(o.number||o.id),date:String(o.date_created||'').slice(0,10),items,items_t:items.reduce((a,b)=>a+b.net,0)})});
+    if(j.length<100)break}
+  return out}
+
 // ---------- modelo ----------
-let DB=null,PR={},D=[],DI={},SRC={kind:'demo',at:null};
+let DB=null,PR={},D=[],DI={},SRC={kind:'demo',at:null},WOO=[],WSRC=null,WM=[],showWeb=false;
+const EST=.45; // margen estimado para productos que solo existen en la web
+const nrm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
 function build(db){
   delete db.adminPass;DB=db;PR={};(db.products||[]).forEach(p=>PR[p.id]=p);
   const dates=(db.sales||[]).map(s=>String(s.date).slice(0,10)).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x)).sort();
@@ -212,8 +245,26 @@ function build(db){
   let start=dates[0]?new Date(dates[0]+'T12:00'):new Date(today);const min=new Date(today);min.setDate(min.getDate()-90);if(start>min)start=min;
   const last=dates.length&&new Date(dates.at(-1)+'T12:00')>today?new Date(dates.at(-1)+'T12:00'):today;
   D=[];DI={};for(let t=new Date(start);t<=last;t.setDate(t.getDate()+1)){DI[iso(t)]=D.length;D.push({t:new Date(t),L:[],rt:0,pu:0,pi:0})}
+  const WEB=new Set();WM=[];const extra=[];
+  if(WOO.length){
+    const stot=s=>(s.items||[]).reduce((a,it)=>{const p=PR[it.pid];return a+(p?(p.price||0)*(+it.qty||0)*(1-Math.min(100,Math.max(0,it.disc||0))/100):0)},0)-(s.disc||0);
+    const pool=(db.sales||[]).map(s=>({s,d:String(s.date).slice(0,10),t:stot(s),u:false}));
+    const bySku={},byName={};Object.values(PR).forEach(p=>{if(p.sku)bySku[nrm(p.sku)]=p;byName[nrm(p.name)]=p});
+    [...WOO].sort((a,b)=>a.date<b.date?-1:1).forEach(o=>{let best=null;const od=new Date(o.date+'T12:00');
+      const pids=o.items.map(li=>((li.sku&&bySku[nrm(li.sku)])||byName[nrm(li.name)]||{}).id).filter(x=>x!=null);
+      for(const x of pool){if(x.u)continue;if(pids.length){const sp=new Set((x.s.items||[]).map(it=>it.pid));if(!pids.every(id=>sp.has(id)))continue}const lag=Math.round((new Date(x.d+'T12:00')-od)/864e5);const pw=x.s.pay=='Pasarela web';if(lag<-1||lag>(pw?7:1))continue;
+        if(Math.abs(x.t-o.items_t)>Math.max(500,o.items_t*.03))continue;const sc=(x.s.pay=='Pasarela web'?0:3)+Math.abs(lag);if(!best||sc<best.sc)best={x,lag,sc}}
+      if(best){best.x.u=true;WEB.add(best.x.s.id);WM.push({o,st:best.lag>=2?'late':'ok',lag:best.lag,d:best.x.d,pay:best.x.s.pay})}
+      else{WM.push({o,st:'miss'});extra.push(o)}});
+    extra.forEach(o=>{const di=DI[o.date];o.match=[];o.items.forEach(li=>{
+      let p=(li.sku&&bySku[nrm(li.sku)])||byName[nrm(li.name)];
+      if(!p){const id='w:'+(nrm(li.sku)||nrm(li.name));p=PR[id]||(PR[id]={id,name:li.name,sku:li.sku,store:MOTHER,cat:'Solo en la web',price:li.q?li.net/li.q:li.net,costIva:null,stock:null,type:'A pedido',virt:true})}
+      o.match.push(p);if(di==null)return;
+      const mother=p.store===MOTHER,net=li.net,pr=mother?(p.costIva==null?net*EST:net-(p.costIva||0)*li.q):net*(p.comm||0)/100;
+      D[di].L.push({sid:'w'+o.id,pay:'WooCommerce (sin registrar)',ch:'web',pid:p.id,store:p.store,mother,cat:p.cat||'Sin categoría',q:li.q,gross:net,net,dc:0,pr,cost:mother?net-pr:0,com:mother?0:pr})})});
+  }
   (db.sales||[]).forEach(s=>{const di=DI[String(s.date).slice(0,10)];if(di==null)return;
-    const ch=s.pay=='Pasarela web'?'web':'tienda';let legacy=s.disc||0;
+    const ch=(s.pay=='Pasarela web'||WEB.has(s.id))?'web':'tienda';let legacy=s.disc||0;
     (s.items||[]).forEach(it=>{const p=PR[it.pid];if(!p)return;const dp=Math.min(100,Math.max(0,it.disc||0)),f=1-dp/100,q=+it.qty||0;
       const gross=(p.price||0)*q;let net=gross*f;const mother=p.store===MOTHER;
       let pr=mother?((p.price||0)*f-(p.costIva||0))*q:net*(p.comm||0)/100;
@@ -284,13 +335,13 @@ function render(){
   const cur=agg(...W.cur),prev=agg(...W.prev);
   const lab={d:'hoy vs ayer',s:'últimos 7 días vs 7 anteriores',m:'últimos 30 días vs 30 anteriores'}[per];
   const vc=cur.v/prev.v-1,pn={d:'Hoy',s:'Esta semana',m:'En 30 días'}[per];
-  $('ttl').textContent=cur.v?`${pn} vendiste ${short(cur.v)} (${pc(vc)}) y a Elefanta le quedaron ${short(cur.inc)}`:`${pn} no hay ventas registradas`;
+  $('ttl').textContent=cur.v?`${pn} vendiste ${short(cur.v)}${isFinite(vc)?' ('+pc(vc)+')':''} y a Elefanta le quedaron ${short(cur.inc)}`:`${pn} no hay ventas registradas`;
   $('trendSub').textContent={d:'Últimos 30 días',s:'Últimas 12 semanas',m:'Últimos 12 meses'}[per]+' · '+lab;
   const tile=k=>{const a=k.f(cur),b=k.f(prev),x=k.pt?a-b:a/b-1,sv=B.map(bk=>k.f(bk.s));
     const dd=k.pt?`<span class="d ${(k.inv?-x:x)>=0?'up':'dn'}">${x>=0?'▲':'▼'} ${(Math.abs(x)*100).toFixed(1).replace('.',',')} pts</span>`:(b===0&&a===0?'<span class="d">—</span>':dl(x,k.inv));
     return `<button class="kpi" id="k-${k.id}" data-k="${k.id}" aria-expanded="${sel==k.id}"><span class="l">${k.l}</span><span class="big">${k.fmt(a)}</span>${dd}${k.sub?`<span class="l">${esc(k.sub(cur))}</span>`:''}${spark(sv)}</button>`};
   $('kpis').innerHTML=K.filter(k=>!k.g).map(tile).join('');$('kpis2').innerHTML=K.filter(k=>k.g).map(tile).join('');
-  detail();draw();payments(cur);heat();goals();attention();recs();flow();prods(cur);brands(cur);cats(cur);stock();fixed();thr();
+  detail();draw();payments(cur);heat();goals();attention();recs();flow();prods(cur);brands(cur);cats(cur);stock();fixed();thr();web();
 }
 function detail(){const el=$('det');if(!sel){el.className='det';return}
   const k=K.find(x=>x.id==sel);let parts='';
@@ -355,10 +406,15 @@ function attention(){const A=[],N=D.length-1,m=mtd(),rp=m.proj/G.v;
   const rr=s30.v?s30.rt/s30.v:0;if(rr>T.ret/100)A.push(['o',`Devoluciones en ${pp(rr)} de las ventas (tu máximo: ${T.ret}%)`,'k-rt']);
   const dr=s30.g?s30.dc/s30.g:0;if(dr>T.dc/100)A.push(['o',`Descuentos equivalen al ${pp(dr)} del precio lista (tu máximo: ${T.dc}%)`,'k-dc']);
   liq(N-m.el+1,N,m.el).filter(x=>x.pago<0).forEach(x=>A.push(['r',`${x.n} vende menos que su arriendo este mes: te debería ${short(-x.pago)}`,'p-brands']));
+  if(WOO.length){const from=iso(D[Math.max(0,N-29)].t),miss=WM.filter(x=>x.st=='miss'&&x.o.date>=from),late=WM.filter(x=>x.st=='late'&&x.o.date>=from);
+    if(miss.length){const sk=new Set();miss.forEach(x=>(x.o.match||[]).forEach(p=>{if(!p.virt)sk.add(p.name)}));A.push(['r',`${miss.length} venta${miss.length>1?'s':''} web sin anotar en el programa (${short(miss.reduce((a,x)=>a+x.o.items_t,0))})${sk.size?'. Stock posiblemente inflado: '+[...sk].slice(0,3).join(', '):''}`,'p-web'])}
+    if(late.length)A.push(['o',`${late.length} venta${late.length>1?'s':''} web se anotaron con 2 o más días de atraso`,'p-web'])}
   const gw=s30.web/(p30.web||1)-1;if(s30.web)A.push([gw>=0?'g':'o',`Ventas web ${gw>=0?'crecen':'caen'} ${pc(gw)} en 30 días (${pp(s30.web/(s30.all||1))} del total)`,'k-web']);
   const o={r:0,o:1,g:2};A.sort((a,b)=>o[a[0]]-o[b[0]]);
   $('att').innerHTML=A.map(([l,t,go])=>`<button class="al" data-go="${go}"><span class="dot ${l}"></span><span>${esc(t)}</span><span aria-hidden="true">›</span></button>`).join('')}
 function recs(){const N=D.length-1,s=agg(N-29,N,ALL),p=agg(N-59,N-30,ALL),R=[];
+  if(WOO.length){const from=iso(D[Math.max(0,N-29)].t),mi=WM.filter(x=>x.st!='ok'&&x.o.date>=from).length,tot=WM.filter(x=>x.o.date>=from).length;
+    if(mi)R.push(['Anota las ventas web el mismo día',`${mi} de ${tot} pedidos web del mes se anotaron tarde o no se anotaron. Eso descuadra stock, liquidaciones de marcas y caja. Fija una hora diaria para pasarlos al programa, o automatiza el traspaso desde WooCommerce.`])}
   const av=weekday(),order=[0,1,2,3,4,5,6].filter(d=>av[d]>0).sort((a,b)=>av[b]-av[a]);
   if(order.length>2){const hi=order[0],lo=order.at(-1);R.push(['Concentra la comunicación antes de tu mejor día',`El ${DOW[hi].toLowerCase()} vende ${(av[hi]/av[lo]).toFixed(1).replace('.',',')} veces lo del ${DOW[lo].toLowerCase()}. Publica en redes el día anterior y usa el ${DOW[lo].toLowerCase()} para reponer, fotografiar productos y atender cambios.`])}
   const web=s.all?s.web/s.all:0;R.push(web<.2?['Haz crecer la venta web',`La web aporta ${pp(web)} de las ventas. Enlaza la tienda en cada historia, agrega retiro en tienda y mueve a la web los 5 productos más vendidos con buenas fotos.`]:['La web ya pesa',`La web aporta ${pp(web)}: cuida el stock publicado y responde rápido por mensajes, porque ahí se pierde la venta.`]);
@@ -405,24 +461,49 @@ function fixed(){const N=D.length-1,s=agg(N-29,N,ALL),rent=rentM(true);
   $('be').innerHTML=`<div class="meter"><i style="width:${Math.min(100,ratio/1.5*100)}%"></i><u style="left:${100/1.5}%"></u></div>
   <p style="margin:4px 0;font-size:14px">Los arriendos de marcas (${short(rent)}) cubren ${pp(rent/(fixM()||1))} de tus gastos fijos. El resto (${short(need)}) lo deben pagar margen y comisiones: en 30 días generaron <b>${short(varInc)}</b> <span class="chip ${ratio>=1.2?'c-g':ratio>=1?'c-o':'c-r'}">${ratio>=1?'cubre ':'falta '}${pp(Math.abs(ratio-1))}</span></p><p class="note">La marca coral es el punto de equilibrio.</p>`}
 function thr(){if($('th').dataset.done)return;$('th').dataset.done=1;$('th').innerHTML=TH.map(([k,l])=>`<label>${l}<input inputmode="numeric" data-t="${k}" value="${T[k]}"></label>`).join('')}
+function web(){const el=$('webc');if(!WOO.length){$('webSub').textContent='';el.innerHTML='<p class="note">Conecta WooCommerce en "Fuente de datos" para cruzar los pedidos de la página con el programa de ventas.</p>';return}
+  const N=D.length-1,from=iso(D[Math.max(0,N-29)].t),L=WM.filter(x=>x.o.date>=from).sort((a,b)=>a.o.date<b.o.date?1:-1);
+  const n=k=>L.filter(x=>x.st==k),miss=n('miss'),late=n('late'),ok=n('ok'),mt=miss.reduce((a,x)=>a+x.o.items_t,0);
+  $('webSub').textContent='Pedidos de la página de los últimos 30 días, comparados con lo anotado en el programa (por monto y fecha)';
+  el.innerHTML=`<div class="wsum"><div><b>${L.length}</b>pedidos web</div><div><b style="color:var(--pos)">${ok.length}</b>anotados a tiempo</div><div><b style="color:var(--wrn)">${late.length}</b>anotados con 2+ días de atraso</div><div><b style="color:var(--neg)">${miss.length}</b>sin anotar · ${short(mt)}</div></div>
+  <div class="scroll"><table><thead><tr><th>Fecha</th><th class="hide-s">Pedido</th><th>Productos</th><th class="num">Monto</th><th>En el programa</th></tr></thead><tbody>${L.slice(0,showWeb?L.length:12).map(x=>`<tr><td>${x.o.date.slice(8,10)}/${x.o.date.slice(5,7)}</td><td class="hide-s">#${esc(x.o.num)}</td><td>${esc(x.o.items.map(i=>(i.q>1?i.q+'× ':'')+i.name).join(', '))}</td><td class="num">${short(x.o.items_t)}</td><td>${x.st=='miss'?'<span class="chip c-r">Falta</span>':x.st=='late'?`<span class="chip c-o">${x.lag} días después</span>`:'<span class="chip c-g">Anotado</span>'}${x.st!='miss'&&x.pay!='Pasarela web'?`<small>como ${esc(x.pay)}</small>`:''}</td></tr>`).join('')}</tbody></table></div>`+(L.length>12?`<button class="btn g" id="moreWeb" style="margin-top:10px">${showWeb?'Ver menos':'Ver los '+L.length}</button>`:'')}
 function setSrc(){const t=SRC.at?new Date(SRC.at).toLocaleString('es-CL',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
-  const m={live:`● <b>En vivo</b> · ${t}`,json:`<b>Copia .json</b> · ${t}`,demo:'<b>Datos de ejemplo</b>'}[SRC.kind];$('src').innerHTML=m;
+  const m={live:`● <b>En vivo</b> · ${t}`,json:`<b>Copia .json</b> · ${t}`,demo:'<b>Datos de ejemplo</b>'}[SRC.kind];$('src').innerHTML=m+(WSRC=='live'?' · WooCommerce ●':'');
   $('srcSub').textContent={live:'Conectado al servidor de Elefanta; se actualiza cada minuto.',json:'Leyendo una copia exportada del programa (Menú → Exportar copia).',demo:'Datos de ejemplo con la estructura real del programa. Conecta el servidor o carga una copia para ver tus números.'}[SRC.kind]}
 
 // ---------- fuente de datos ----------
-const cfgSrv=()=>({url:LS.get('ef-panel-url',null)||(()=>{try{return localStorage.getItem('elefanta_srv_url')}catch(e){return null}})()||'',key:LS.get('ef-panel-key',null)||(()=>{try{return localStorage.getItem('elefanta_srv_key')}catch(e){return null}})()||''});
+const DEF_URL='https://script.google.com/macros/s/AKfycbzf9h4H5HChQ_j87qVjB2z4jza7awnkmwky1qACxiOaAPJrxAqIQVrqkmOV6H8fYEVj/exec',DEF_KEY='Elefantadis1'; // mismo servidor que el programa de ventas
+const cfgSrv0=()=>({url:LS.get('ef-panel-url',null)||(()=>{try{return localStorage.getItem('elefanta_srv_url')}catch(e){return null}})()||'',key:LS.get('ef-panel-key',null)||(()=>{try{return localStorage.getItem('elefanta_srv_key')}catch(e){return null}})()||''});
+const cfgSrv=()=>{const c=cfgSrv0();return{url:c.url||DEF_URL,key:c.key||DEF_KEY}};
+const conn=(msg)=>{const el=$('conn');if(!msg){el.className='conn';el.textContent='';return}el.className='conn on';el.innerHTML=esc(msg)+' <button id="retry">Reintentar</button>'};
 let timer=null;
+const wcfg=()=>LS.get('ef-panel-woo',{site:'',ck:'',cs:''});
+function startTimer(){if(timer)return;timer=setInterval(()=>{const c=cfgSrv(),w=wcfg();if(SRC.kind=='live'&&c.url&&c.key)live(c.url,c.key,true);if(WSRC=='live'&&w.site&&w.ck)woo(w.site,w.ck,w.cs,true)},60000)}
+async function woo(site,ck,cs,quiet){try{WOO=await fetchWoo(site,ck,cs);WSRC='live';build(DB);setSrc();render();startTimer();if(!quiet)$('sMsg').textContent=`WooCommerce conectado: ${WOO.length} pedidos leídos.`}
+  catch(e){if(!quiet)$('sMsg').textContent='No se pudo leer WooCommerce ('+e.message+'). Revisa la dirección y que la clave tenga permiso de lectura. Dentro de la vista de Claude el navegador bloquea servidores externos.'}}
 async function live(url,key,quiet){
   try{const r=await fetch(url+'?action=load&key='+encodeURIComponent(key));const j=await r.json();if(!j||!j.ok||!j.db)throw new Error(j&&j.error||'sin datos');
-    build(j.db);SRC={kind:'live',at:Date.now()};setSrc();render();$('sMsg').textContent='Conectado.';
-    if(!timer)timer=setInterval(()=>live(url,key,true),60000)}
-  catch(e){if(!quiet){$('sMsg').textContent='No se pudo conectar ('+e.message+'). Dentro de la vista de Claude el navegador bloquea servidores externos: abre este panel desde tu sitio, o carga la copia .json del programa.'}}}
+    if(WSRC=='demo'){WOO=[];WSRC=null}build(j.db);SRC={kind:'live',at:Date.now()};setSrc();render();conn('');$('sMsg').textContent='Programa conectado: '+(j.db.products||[]).length+' productos, '+(j.db.sales||[]).length+' ventas.';startTimer()}
+  catch(e){const inClaude=/claude/.test(location.hostname);
+    const msg=SRC.kind=='live'?'Se perdió la conexión con el servidor ('+e.message+'). Se muestran los últimos datos recibidos.':inClaude?'Vista previa en Claude: el navegador bloquea el servidor, por eso ves datos de ejemplo. Abre el panel desde tu GitHub, o carga la copia .json.':'No se pudo conectar al servidor de Elefanta ('+e.message+'). Estás viendo DATOS DE EJEMPLO.';
+    conn(msg);$('src').innerHTML=SRC.kind=='live'?'● <b>Sin conexión</b>':'<b>Sin conexión</b> · ejemplo';$('sMsg').textContent=msg}}
 $('sGo').addEventListener('click',()=>{const url=$('sUrl').value.trim(),key=$('sKey').value.trim();if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)||!key){$('sMsg').textContent='Revisa la URL (termina en /exec) y la clave.';return}
   LS.set('ef-panel-url',url);LS.set('ef-panel-key',key);$('sMsg').textContent='Conectando…';live(url,key)});
 $('sJson').addEventListener('click',()=>$('fJson').click());
 $('fJson').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const db=JSON.parse(t);if(!db.products||!db.sales)throw new Error('no parece una copia del programa');
-  clearInterval(timer);timer=null;build(db);SRC={kind:'json',at:db.lastModified||Date.now()};setSrc();render();$('sMsg').textContent=`Copia cargada: ${db.products.length} productos, ${db.sales.length} ventas.`}).catch(err=>$('sMsg').textContent='No pude leer el archivo: '+err.message)});
-$('sDemo').addEventListener('click',()=>{clearInterval(timer);timer=null;build(demoDB());SRC={kind:'demo',at:null};setSrc();render();$('sMsg').textContent=''});
+  if(WSRC=='demo'){WOO=[];WSRC=null}build(db);SRC={kind:'json',at:db.lastModified||Date.now()};setSrc();render();$('sMsg').textContent=`Copia cargada: ${db.products.length} productos, ${db.sales.length} ventas.`}).catch(err=>$('sMsg').textContent='No pude leer el archivo: '+err.message)});
+$('wGo').addEventListener('click',()=>{const site=$('wSite').value.trim(),ck=$('wCk').value.trim(),cs=$('wCs').value.trim();
+  if(!/^https:\/\/[^\s/]+/.test(site)||!/^ck_/.test(ck)||!/^cs_/.test(cs)){$('sMsg').textContent='Revisa la dirección (https://…) y las claves ck_ y cs_.';return}
+  LS.set('ef-panel-woo',{site,ck,cs});$('sMsg').textContent='Leyendo pedidos de WooCommerce…';woo(site,ck,cs)});
+$('conn').addEventListener('click',e=>{if(e.target.id=='retry'){const c=cfgSrv();conn('Conectando…');live(c.url,c.key)}});
+$('webc').addEventListener('click',e=>{if(e.target.id=='moreWeb'){showWeb=!showWeb;render()}});
+function setMon(on){document.body.classList.toggle('mon',on);$('monBtn').textContent=on?'Salir del monitor':'Modo monitor';sel=null;
+  try{if(on&&location.hash!='#monitor')history.replaceState(null,'','#monitor');if(!on&&location.hash=='#monitor')history.replaceState(null,'',location.pathname+location.search)}catch(e){}render()}
+$('monBtn').addEventListener('click',()=>{const on=!document.body.classList.contains('mon');setMon(on);
+  try{if(on&&document.documentElement.requestFullscreen&&!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}});
+window.addEventListener('hashchange',()=>{const on=location.hash=='#monitor';if(on!=document.body.classList.contains('mon'))setMon(on)});
+const tick=()=>{$('clock').textContent=new Date().toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'})};tick();setInterval(tick,15000);
+$('sDemo').addEventListener('click',()=>{clearInterval(timer);timer=null;const db=demoDB();WOO=demoWoo(db);WSRC='demo';build(db);SRC={kind:'demo',at:null};setSrc();render();$('sMsg').textContent=''});
 
 // ---------- interacción ----------
 const seg=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));fn(b.dataset.v);render()});
@@ -437,8 +518,9 @@ $('gv').addEventListener('change',e=>{G.v=+e.target.value.replace(/\D/g,'')||G.v
 $('gi').addEventListener('change',e=>{G.i=+e.target.value.replace(/\D/g,'')||G.i;LS.set('ef-panel-metas',G);render()});
 
 // ---------- inicio ----------
-build(demoDB());setSrc();render();
-const c=cfgSrv();$('sUrl').value=c.url;$('sKey').value=c.key;if(c.url&&c.key)live(c.url,c.key,true);
+{const db=demoDB();WOO=demoWoo(db);WSRC='demo';build(db)}setSrc();render();if(location.hash=='#monitor')setMon(true);
+const c=cfgSrv(),w=wcfg();$('sUrl').value=c.url;$('sKey').value=c.key;$('wSite').value=w.site;$('wCk').value=w.ck;$('wCs').value=w.cs;
+$('src').innerHTML='Conectando…';live(c.url,c.key).then(()=>{if(w.site&&w.ck)woo(w.site,w.ck,w.cs,true)});
 }
 </script>
 </body>
