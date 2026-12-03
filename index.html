@@ -603,9 +603,17 @@
 <div class="page" id="liquidacion">
   <h1 class="title">Liquidación de tiendas</h1>
   <div class="card no-print" style="max-width:560px">
-    <label>Tienda / sub-tienda</label>
-    <select id="liqStore" onchange="renderLiquidacion()"></select>
-    <p class="muted" style="margin-top:8px">Muestra las ventas del <b>mes en curso</b>, producto por producto. El arriendo, el IVA y el responsable de cada tienda se configuran en “Marcas / Tiendas”.</p>
+    <div class="row">
+      <div>
+        <label>Tienda / sub-tienda</label>
+        <select id="liqStore" onchange="renderLiquidacion()"></select>
+      </div>
+      <div style="max-width:200px">
+        <label>Mes de liquidación</label>
+        <input type="month" id="liqMonth" onchange="renderLiquidacion()">
+      </div>
+    </div>
+    <p class="muted" style="margin-top:8px">Muestra las ventas del <b>mes seleccionado</b>, producto por producto. El arriendo, el IVA y el responsable de cada tienda se configuran en “Marcas / Tiendas”.</p>
     <details style="margin-top:10px">
       <summary style="cursor:pointer;color:var(--teal-dark);font-weight:600">Datos de cuenta y factura (salen en la liquidación)</summary>
       <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:10px">
@@ -973,6 +981,7 @@ function renderAll(){
       liqSel.insertAdjacentHTML('beforeend','<option value="__ALL__">★ Todas las sub-tiendas</option>');
       if(prevLiq==='__ALL__') liqSel.value='__ALL__';
     }
+    const lm=document.getElementById('liqMonth'); if(lm && !lm.value) lm.value=curMonthKey();
     const cp=document.getElementById('cfgPago'), cf=document.getElementById('cfgFactura');
     if(cp && document.activeElement!==cp) cp.value=liqPago();
     if(cf && document.activeElement!==cf) cf.value=liqFactura();
@@ -1669,6 +1678,9 @@ function processReturn(){
 const MESES3=['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
 function curMonthKey(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
 function curMonth3(){ return MESES3[new Date().getMonth()]; }
+// Mes elegido en la página Liquidación (por defecto, el mes en curso)
+function liqMonthKey(){ const el=document.getElementById('liqMonth'); return (el&&/^\d{4}-\d{2}$/.test(el.value))?el.value:curMonthKey(); }
+function liqMonth3(){ return MESES3[(+liqMonthKey().slice(5,7))-1]; }
 function htmlesc(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function storeCfg(name){
   db.storeConfig=db.storeConfig||{};
@@ -1694,7 +1706,7 @@ function curPage(){ const a=document.querySelector('.page.active'); return a?a.i
 // Ventas del mes en curso para una tienda: una fila por unidad vendida.
 // El precio mostrado ya incluye el descuento (%) aplicado en la venta.
 function liqData(store){
-  const mk=curMonthKey(), lines=[], discSales=[];
+  const mk=liqMonthKey(), lines=[], discSales=[];
   db.sales.forEach(s=>{
     if(String(s.date).slice(0,7)!==mk) return;
     let saleDisc=0; const names=[];
@@ -1726,13 +1738,13 @@ function setLiqMotive(saleId,store,val){
 }
 // Genera la HOJA de liquidación de UNA tienda con el formato entregado
 function renderLiqSheet(store){
-  const d=liqData(store), mes=curMonth3(), anio=new Date().getFullYear();
+  const d=liqData(store), mes=liqMonth3(), anio=liqMonthKey().slice(0,4);
   const cfg=storeCfg(store);
   let rows=d.lines.map(l=>{
     const mk=l.disc>0?` <span class="sku">(−${l.disc}%)</span>`:'';
     return `<tr><td>${htmlesc(l.name)}</td><td class="sku">${htmlesc(l.sku)}</td><td class="num">${money(l.price)}</td></tr>`;
   }).join('');
-  if(!d.lines.length) rows=`<tr><td colspan="3" class="muted">Sin ventas registradas este mes.</td></tr>`;
+  if(!d.lines.length) rows=`<tr><td colspan="3" class="muted">Sin ventas registradas en ${mes} ${anio}.</td></tr>`;
   // Bloque de cálculo: con IVA (detallado) o sin IVA (comisión en una línea), como en las hojas
   let calc;
   if(d.ivaOn){
