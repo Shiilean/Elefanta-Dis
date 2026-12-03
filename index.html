@@ -1141,7 +1141,7 @@ function renderStoreList(){
           <input type="text" value="${htmlesc(cfg.responsable)}" placeholder="Ej: María José Muñiz" onchange="setStoreResp('${esc}',this.value)">
         </div>
         <div>
-          <label>Arriendo mensual</label>
+          <label>Arriendo mensual (neto, sin IVA)</label>
           <input type="number" min="0" value="${cfg.arriendo}" onchange="setStoreArriendo('${esc}',this.value)">
         </div>
         <label class="chk"><input type="checkbox" ${cfg.iva?'checked':''} onchange="setStoreIva('${esc}',this.checked)"> Descontar IVA 19% en la liquidación</label>
@@ -1760,8 +1760,10 @@ function liqData(store){
   const comm=Math.round(lines.reduce((a,l)=>a+l.price*(l.comm/100),0));
   const cfg=storeCfg(store);
   const iva=cfg.iva?Math.round(total*IVA_RATE):0;
-  const aPagar=total-comm-iva-cfg.arriendo;
-  return {lines,total,comm,iva,ivaOn:cfg.iva,arriendo:cfg.arriendo,aPagar,discSales};
+  // El arriendo se ingresa NETO y en la liquidación se cobra con IVA (19%), en todas las sub-tiendas
+  const arriendoIva=Math.round(cfg.arriendo*(1+IVA_RATE));
+  const aPagar=total-comm-iva-arriendoIva;
+  return {lines,total,comm,iva,ivaOn:cfg.iva,arriendo:arriendoIva,arriendoNeto:cfg.arriendo,aPagar,discSales};
 }
 // El admin registra el motivo del descuento de una venta (por tienda).
 function setLiqMotive(saleId,store,val){
@@ -1784,10 +1786,10 @@ function renderLiqSheet(store){
     calc=`<tr><td>Total ventas</td><td class="num">${money(d.total)}</td></tr>`
         +`<tr><td>10% comisión</td><td class="num">${money(d.comm)}</td></tr>`
         +`<tr><td>IVA ventas</td><td class="num">${money(d.iva)}</td></tr>`
-        +`<tr><td>Arriendo</td><td class="num">${money(d.arriendo)}</td></tr>`;
+        +`<tr><td>Arriendo + IVA</td><td class="num">${money(d.arriendo)}</td></tr>`;
   }else{
     calc=`<tr><td>Total de ventas − 10% comisión</td><td class="num">${money(d.total-d.comm)}</td></tr>`
-        +`<tr><td>Arriendo</td><td class="num">${money(d.arriendo)}</td></tr>`;
+        +`<tr><td>Arriendo + IVA</td><td class="num">${money(d.arriendo)}</td></tr>`;
   }
   const neg=d.aPagar<0;
   calc+=`<tr class="liq-total"><td>Total a pagar</td><td class="num${neg?' neg':''}">${money(d.aPagar)}</td></tr>`;
