@@ -163,12 +163,22 @@
   .store-cfg{margin-top:10px;padding-top:10px;border-top:1px dashed #e0e6e6;display:flex;flex-direction:column;gap:7px;text-align:left}
   .store-cfg label{font-size:12px;font-weight:600;color:var(--teal-dark);margin:0}
   .store-cfg input[type=number]{width:150px;padding:8px;border:1px solid #d7dede;border-radius:7px}
+  .store-cfg input[type=text]{width:100%;max-width:320px;padding:8px;border:1px solid #d7dede;border-radius:7px}
   .store-cfg .chk{display:flex;align-items:center;gap:7px;font-weight:600;cursor:pointer}
   .store-cfg .chk input{width:auto}
+  /* ---- Hoja de liquidación (formato entregado) ---- */
+  .liq-head{font-weight:700;font-size:18px;color:#3c4a4c}
+  .liq-resp{font-weight:600;color:#6a7a7c;margin-top:2px}
+  .facturar{font-weight:400;font-size:12px;color:#fff;opacity:.95}
+  .liq-boxes{display:flex;gap:40px;flex-wrap:wrap;margin-top:26px}
+  .liq-box{border:1px solid #9aa;border-radius:4px;padding:14px 18px;text-align:center;font-size:13px;line-height:1.7;min-width:230px}
+  .liq-box-t{font-weight:700;margin-bottom:6px}
   @media print{
     .topbar,.sidemenu,.no-print,.tile-grid{display:none!important}
     body{background:#fff}
     .card{box-shadow:none;border:none}
+    .liq-sheet{page-break-after:always}
+    .liq-sheet:last-child{page-break-after:auto}
   }
   .prodcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
   .prodcard{border:1px solid #e0e6e6;border-radius:8px;padding:14px;background:#fff}
@@ -595,7 +605,20 @@
   <div class="card no-print" style="max-width:560px">
     <label>Tienda / sub-tienda</label>
     <select id="liqStore" onchange="renderLiquidacion()"></select>
-    <p class="muted" style="margin-top:8px">Muestra las ventas del <b>mes en curso</b>, producto por producto. El arriendo y el IVA de cada tienda se configuran en “Marcas / Tiendas”.</p>
+    <p class="muted" style="margin-top:8px">Muestra las ventas del <b>mes en curso</b>, producto por producto. El arriendo, el IVA y el responsable de cada tienda se configuran en “Marcas / Tiendas”.</p>
+    <details style="margin-top:10px">
+      <summary style="cursor:pointer;color:var(--teal-dark);font-weight:600">Datos de cuenta y factura (salen en la liquidación)</summary>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:10px">
+        <div style="flex:1;min-width:230px">
+          <label>Cuenta a transferir</label>
+          <textarea id="cfgPago" rows="6" style="width:100%;padding:8px;border:1px solid #d7dede;border-radius:7px" onchange="setLiqPago(this.value)"></textarea>
+        </div>
+        <div style="flex:1;min-width:230px">
+          <label>Datos factura</label>
+          <textarea id="cfgFactura" rows="6" style="width:100%;padding:8px;border:1px solid #d7dede;border-radius:7px" onchange="setLiqFactura(this.value)"></textarea>
+        </div>
+      </div>
+    </details>
   </div>
   <div id="liqContent"></div>
 </div>
@@ -944,7 +967,16 @@ function renderAll(){
   fillSelect(document.getElementById('epCat'),db.categories,c=>c,c=>c);
   fillSelect(document.getElementById('epStore'),db.stores,s=>s,s=>s);
   fillSelect(document.getElementById('repStore'),db.stores,s=>s,s=>s,'Todas las tiendas');
-  fillSelect(document.getElementById('liqStore'),db.stores.filter(s=>s!==MOTHER_STORE),s=>s,s=>s,'— Elige una tienda —');
+  { const liqSel=document.getElementById('liqStore'); const prevLiq=liqSel?liqSel.value:'';
+    fillSelect(liqSel,db.stores.filter(s=>s!==MOTHER_STORE),s=>s,s=>s,'— Elige una tienda —');
+    if(liqSel && db.stores.some(s=>s!==MOTHER_STORE)){
+      liqSel.insertAdjacentHTML('beforeend','<option value="__ALL__">★ Todas las sub-tiendas</option>');
+      if(prevLiq==='__ALL__') liqSel.value='__ALL__';
+    }
+    const cp=document.getElementById('cfgPago'), cf=document.getElementById('cfgFactura');
+    if(cp && document.activeElement!==cp) cp.value=liqPago();
+    if(cf && document.activeElement!==cf) cf.value=liqFactura();
+  }
   const pOpts=visibleProducts();
   fillDatalist(document.getElementById('saleProdList'),pOpts,p=>`${p.name} — ${p.store} (${money(p.price)})`,saleProdMap);
   fillDatalist(document.getElementById('stkList'),db.products,p=>`${p.name} — ${p.store}`,stkMap);
@@ -1062,6 +1094,10 @@ function renderStoreList(){
       <h4>${s}${isMother?' <span class="pill">Tienda madre</span>':''}</h4>
       <div class="ln">${n} producto(s)</div>
       ${isMother?'':`<div class="store-cfg admin-only">
+        <div>
+          <label>Responsable / contacto</label>
+          <input type="text" value="${htmlesc(cfg.responsable)}" placeholder="Ej: María José Muñiz" onchange="setStoreResp('${esc}',this.value)">
+        </div>
         <div>
           <label>Arriendo mensual</label>
           <input type="number" min="0" value="${cfg.arriendo}" onchange="setStoreArriendo('${esc}',this.value)">
@@ -1637,17 +1673,23 @@ function htmlesc(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&am
 function storeCfg(name){
   db.storeConfig=db.storeConfig||{};
   const c=db.storeConfig[name]||{};
-  return {arriendo:Number(c.arriendo)||0, iva:!!c.iva};
+  return {arriendo:Number(c.arriendo)||0, iva:!!c.iva, responsable:c.responsable||''};
 }
 function setStoreCfg(name,patch){
   db.storeConfig=db.storeConfig||{};
-  const cur=db.storeConfig[name]||{arriendo:0,iva:false};
-  const next=Object.assign({arriendo:0,iva:false},cur,patch);
-  db.storeConfig[name]={arriendo:Math.max(0,Math.round(Number(next.arriendo)||0)), iva:!!next.iva};
+  const cur=db.storeConfig[name]||{arriendo:0,iva:false,responsable:''};
+  const next=Object.assign({arriendo:0,iva:false,responsable:''},cur,patch);
+  db.storeConfig[name]={arriendo:Math.max(0,Math.round(Number(next.arriendo)||0)), iva:!!next.iva, responsable:String(next.responsable||'').trim()};
   save();
 }
 function setStoreArriendo(name,v){ setStoreCfg(name,{arriendo:v}); if(curPage()==='liquidacion') renderLiquidacion(); }
 function setStoreIva(name,v){ setStoreCfg(name,{iva:v}); if(curPage()==='liquidacion') renderLiquidacion(); }
+function setStoreResp(name,v){ setStoreCfg(name,{responsable:v}); if(curPage()==='liquidacion') renderLiquidacion(); }
+// Datos fijos de Elefanta que salen en cada liquidación (editables en la página Liquidación)
+function liqPago(){ return (db.liqPago!=null)?db.liqPago:'Elefanta Diseño\nRUT: 76652141K\nMercado Pago\nCuenta Vista\nNúmero de cuenta: 1061106496\npagoselefanta@gmail.com'; }
+function liqFactura(){ return (db.liqFactura!=null)?db.liqFactura:'Diseño e impresión Loreto Hevia Maldonado EIRL\n76652141-K\nAv. Blanca Estela 1927, local 6, Concón'; }
+function setLiqPago(v){ db.liqPago=String(v||''); save(); }
+function setLiqFactura(v){ db.liqFactura=String(v||''); save(); }
 function curPage(){ const a=document.querySelector('.page.active'); return a?a.id:''; }
 // Ventas del mes en curso para una tienda: una fila por unidad vendida.
 // El precio mostrado ya incluye el descuento (%) aplicado en la venta.
@@ -1682,57 +1724,73 @@ function setLiqMotive(saleId,store,val){
   s.motivos=s.motivos||{}; s.motivos[store]=String(val||'');
   save();
 }
-function renderLiquidacion(){
-  const sel=document.getElementById('liqStore'); if(!sel) return;
-  const box=document.getElementById('liqContent');
-  const store=sel.value;
-  if(!store){ box.innerHTML='<p class="muted">Elige una tienda para ver su liquidación del mes.</p>'; return; }
+// Genera la HOJA de liquidación de UNA tienda con el formato entregado
+function renderLiqSheet(store){
   const d=liqData(store), mes=curMonth3(), anio=new Date().getFullYear();
+  const cfg=storeCfg(store);
   let rows=d.lines.map(l=>{
     const mk=l.disc>0?` <span class="sku">(−${l.disc}%)</span>`:'';
-    return `<tr><td>${htmlesc(l.name)}</td><td class="sku">${htmlesc(l.sku)}</td><td class="num">${money(l.price)}${mk}</td></tr>`;
+    return `<tr><td>${htmlesc(l.name)}</td><td class="sku">${htmlesc(l.sku)}</td><td class="num">${money(l.price)}</td></tr>`;
   }).join('');
   if(!d.lines.length) rows=`<tr><td colspan="3" class="muted">Sin ventas registradas este mes.</td></tr>`;
-  let calc=`<tr><td>Total ventas</td><td class="num">${money(d.total)}</td></tr>`;
-  calc+=`<tr><td>Comisión (10%)</td><td class="num">− ${money(d.comm)}</td></tr>`;
-  if(d.ivaOn) calc+=`<tr><td>IVA ventas (19%)</td><td class="num">− ${money(d.iva)}</td></tr>`;
-  calc+=`<tr><td>Arriendo</td><td class="num">− ${money(d.arriendo)}</td></tr>`;
+  // Bloque de cálculo: con IVA (detallado) o sin IVA (comisión en una línea), como en las hojas
+  let calc;
+  if(d.ivaOn){
+    calc=`<tr><td>Total ventas</td><td class="num">${money(d.total)}</td></tr>`
+        +`<tr><td>10% comisión</td><td class="num">${money(d.comm)}</td></tr>`
+        +`<tr><td>IVA ventas</td><td class="num">${money(d.iva)}</td></tr>`
+        +`<tr><td>Arriendo</td><td class="num">${money(d.arriendo)}</td></tr>`;
+  }else{
+    calc=`<tr><td>Total de ventas − 10% comisión</td><td class="num">${money(d.total-d.comm)}</td></tr>`
+        +`<tr><td>Arriendo</td><td class="num">${money(d.arriendo)}</td></tr>`;
+  }
   const neg=d.aPagar<0;
   calc+=`<tr class="liq-total"><td>Total a pagar</td><td class="num${neg?' neg':''}">${money(d.aPagar)}</td></tr>`;
-  const nota=neg
-    ? 'El total a pagar es negativo: la tienda debe transferir ese monto a Elefanta.'
-    : '(Si el total a pagar es negativo, la tienda debe transferir ese monto a Elefanta.)';
   const es=store.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
   let descBlock='';
   if(d.discSales.length){
     const drows=d.discSales.map(x=>`<tr>
-        <td>${x.date}</td>
-        <td>${htmlesc(x.detail)}</td>
-        <td class="num">− ${money(x.monto)}</td>
+        <td>${x.date}</td><td>${htmlesc(x.detail)}</td><td class="num">− ${money(x.monto)}</td>
         <td><input type="text" value="${htmlesc(x.motivo)}" placeholder="Escribe el motivo…" onchange="setLiqMotive(${x.saleId},'${es}',this.value)"></td>
       </tr>`).join('');
-    descBlock=`
-      <h4 style="margin:20px 0 8px;color:var(--teal-dark)">Descuentos del mes</h4>
-      <table class="liq-desc">
+    descBlock=`<h4 style="margin:18px 0 8px;color:var(--teal-dark)" class="no-print">Descuentos del mes</h4>
+      <table class="liq-desc no-print">
         <thead><tr><th>Fecha</th><th>Producto(s)</th><th class="num">Descuento</th><th>Motivo</th></tr></thead>
-        <tbody>${drows}</tbody>
-      </table>
-      <p class="muted" style="margin-top:6px">El motivo lo registra la administración y queda guardado; el emprendedor lo ve en su enlace.</p>`;
+        <tbody>${drows}</tbody></table>
+      <p class="muted no-print" style="margin-top:6px">El motivo lo registra la administración y queda guardado; el emprendedor lo ve en su enlace.</p>`;
   }
-  box.innerHTML=`
-    <div class="card">
-      <h3 style="margin:0 0 2px;color:var(--teal-dark)">${htmlesc(store)}</h3>
-      <div class="muted" style="margin-bottom:14px">Liquidación de ${mes} · ${anio}</div>
+  return `
+    <div class="card liq-sheet">
+      <div class="liq-head">${htmlesc(store)}</div>
+      ${cfg.responsable?`<div class="liq-resp">${htmlesc(cfg.responsable)}</div>`:''}
+      <div class="muted no-print" style="margin:2px 0 12px">Liquidación de ${mes} · ${anio}</div>
       <table class="liq-prod">
-        <thead><tr><th>Producto</th><th>Código</th><th class="num">Precio</th></tr></thead>
+        <thead><tr><th>Producto</th><th>código</th><th class="num">Precio</th></tr></thead>
         <tbody>${rows}</tbody>
-        <tfoot><tr class="turq"><td colspan="2">TOTAL VENTAS ${mes}</td><td class="num">${money(d.total)}</td></tr></tfoot>
+        <tfoot><tr class="turq"><td colspan="2">TOTAL VENTAS ${mes}</td><td class="num">${money(d.total)} <span class="facturar">(Valor a facturar)</span></td></tr></tfoot>
       </table>
-      <table class="liq-calc" style="max-width:430px;margin-top:18px">${calc}</table>
-      <p class="muted" style="color:#b23b3b;margin-top:10px">${nota}</p>
+      <table class="liq-calc" style="max-width:460px;margin-top:18px">${calc}</table>
+      <p style="color:#b23b3b;margin:8px 0 0;font-weight:600">(si es negativo debe transferir a Tienda a Elefanta)</p>
+      <div class="liq-boxes">
+        <div class="liq-box"><div class="liq-box-t">CUENTA A TRANSFERIR</div>${htmlesc(liqPago()).replace(/\n/g,'<br>')}</div>
+        <div class="liq-box"><div class="liq-box-t">DATOS FACTURA</div>${htmlesc(liqFactura()).replace(/\n/g,'<br>')}</div>
+      </div>
       ${descBlock}
-      <button class="btn-teal no-print" style="margin-top:12px" onclick="window.print()">Imprimir / Guardar PDF</button>
     </div>`;
+}
+function renderLiquidacion(){
+  const sel=document.getElementById('liqStore'); if(!sel) return;
+  const box=document.getElementById('liqContent');
+  const store=sel.value;
+  if(!store){ box.innerHTML='<p class="muted">Elige una tienda (o “Todas las sub-tiendas”) para ver su liquidación del mes.</p>'; return; }
+  let sheets;
+  if(store==='__ALL__'){
+    const subs=db.stores.filter(s=>s!==MOTHER_STORE).sort((a,b)=>String(a).localeCompare(String(b),'es'));
+    sheets = subs.length ? subs.map(renderLiqSheet).join('') : '<p class="muted">No hay sub-tiendas registradas.</p>';
+  }else{
+    sheets = renderLiqSheet(store);
+  }
+  box.innerHTML = `<button class="btn-teal no-print" style="margin-bottom:14px" onclick="window.print()">Imprimir / Guardar PDF</button>` + sheets;
 }
 
 /* ======== REPORTES ======== */
