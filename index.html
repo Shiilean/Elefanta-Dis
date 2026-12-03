@@ -173,12 +173,29 @@
   .liq-boxes{display:flex;gap:40px;flex-wrap:wrap;margin-top:26px}
   .liq-box{border:1px solid #9aa;border-radius:4px;padding:14px 18px;text-align:center;font-size:13px;line-height:1.7;min-width:230px}
   .liq-box-t{font-weight:700;margin-bottom:6px}
+  @page{size:216mm 330mm;margin:10mm 12mm}   /* hoja oficio */
   @media print{
     .topbar,.sidemenu,.no-print,.tile-grid{display:none!important}
-    body{background:#fff}
+    body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .wrap{max-width:none;padding:0;margin:0}
     .card{box-shadow:none;border:none}
-    .liq-sheet{page-break-after:always}
-    .liq-sheet:last-child{page-break-after:auto}
+    #liquidacion h1.title{display:none}
+    .liq-sheet{padding:0!important;margin:0!important;page-break-after:always;break-after:page;page-break-inside:avoid;break-inside:avoid}
+    .liq-sheet:last-child{page-break-after:auto;break-after:auto}
+    .liq-head{font-size:15px}
+    .liq-resp{font-size:12px;margin-bottom:6px}
+    table.liq-prod th,table.liq-prod td{padding:3px 7px;font-size:11px;line-height:1.25}
+    table.liq-prod tr.turq td{padding:5px 7px;font-size:12px}
+    table.liq-calc{margin-top:10px!important}
+    table.liq-calc td{padding:3px 7px;font-size:11px}
+    table.liq-calc tr.liq-total td{font-size:12px}
+    .liq-sheet p{font-size:11px;margin-top:5px!important}
+    .liq-boxes{margin-top:12px;gap:28px}
+    .liq-box{padding:6px 12px;font-size:10.5px;line-height:1.45;min-width:210px}
+    .liq-box-t{margin-bottom:3px}
+    /* listas largas: letra más chica para que siga cabiendo en 1 hoja */
+    .liq-sheet.dense table.liq-prod th,.liq-sheet.dense table.liq-prod td{padding:1.5px 6px;font-size:9.5px}
+    .liq-sheet.xdense table.liq-prod th,.liq-sheet.xdense table.liq-prod td{padding:0 5px;font-size:8px;line-height:1.15}
   }
   .prodcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
   .prodcard{border:1px solid #e0e6e6;border-radius:8px;padding:14px;background:#fff}
@@ -715,7 +732,7 @@
    ========================================================= */
 const KEY='elefanta_dis_nuevo';
 const money=n=>{n=Math.round(n||0);return (n<0?'-$':'$')+Math.abs(n).toLocaleString('es-CL');};
-const todayISO=()=>new Date().toISOString().slice(0,10);
+const todayISO=()=>{ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }; // fecha local (no UTC)
 let db;
 
 /* ---------- Datos de ejemplo ---------- */
@@ -754,6 +771,7 @@ function load(){
   if(!db||!db.products){ db=demo(); save(); }
   if(!db.storeConfig) db.storeConfig={};   // arriendo e IVA por tienda
   if(db.adminPass==null) db.adminPass='Elefanta2026';   // clave de administrador (cámbiala en el menú)
+  if(fixFechasDic2026()) persistLocal();
 }
 
 /* ======== ACCESO ADMINISTRADOR ========
@@ -802,7 +820,22 @@ function updateLastMod(){
     ? t.toLocaleString('es-CL',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})
     : '—');
 }
-function applyServerDb(d){ applyingRemote=true; db=d; persistLocal(); applyingRemote=false; }
+function applyServerDb(d){ applyingRemote=true; db=d; const fixed=fixFechasDic2026(); persistLocal(); applyingRemote=false; if(fixed) save(); }
+/* Corrección ÚNICA de fechas (diciembre 2026): antes la fecha se tomaba en hora UTC y las
+   ventas anotadas de noche quedaban con el día siguiente. Por instrucción de la administración:
+   ventas del 01-12-2026 -> 30-11-2026 y del 02-12-2026 -> 01-12-2026. Se ejecuta una sola vez
+   (queda marcada en la base) y no toca ventas hechas con el programa ya corregido (marca lt). */
+function fixFechasDic2026(){
+  if(!db || !Array.isArray(db.sales) || db.fixFechasDic2026) return false;
+  const map={'2026-12-01':'2026-11-30','2026-12-02':'2026-12-01'};
+  let n=0;
+  db.sales.forEach(s=>{
+    if((s.items||[]).some(it=>it.lt)) return;          // venta nueva: fecha ya correcta
+    const nd=map[s.date]; if(nd){ s.date=nd; n++; }   // cada venta se mueve una sola vez
+  });
+  db.fixFechasDic2026={aplicada:new Date().toISOString(), ventasMovidas:n};
+  return true;
+}
 function schedulePush(){ if(pushTimer) clearTimeout(pushTimer); setSync('guardando'); pushTimer=setTimeout(cloudSaveAll,600); }
 function resetDemo(){ if(confirm('¿Restablecer los datos de ejemplo en ESTE dispositivo? No afecta al servidor hasta que subas la base.')){ db=demo(); persistLocal(); renderAll(); go('home'); } }
 
@@ -1450,7 +1483,7 @@ function setDisc(ix,v){ cart[ix].disc=Math.min(100,Math.max(0,Math.round(+v||0))
 function rmCart(ix){ cart.splice(ix,1); renderCart(); }
 async function finishSale(){
   if(!cart.length){ alert('Agrega productos a la venta'); return; }
-  const items=cart.map(c=>({pid:c.pid,qty:c.qty,disc:Math.min(100,Math.max(0,c.disc||0))}));
+  const items=cart.map(c=>({pid:c.pid,qty:c.qty,disc:Math.min(100,Math.max(0,c.disc||0)),lt:1}));
   if(SRV.on()){
     busy=true; setSync('guardando');
     try{
@@ -1659,7 +1692,7 @@ function processReturn(){
     if(!confirm(`CAMBIO\n\n• Vuelve a stock: ${qty} × ${p.name} (${money(valDev)})\n• Se entrega:\n${lista}\n  Total nuevo: ${money(valNew)}\n• ${dmsg}\n\nSe anulará la venta del producto devuelto y se registrarán los nuevos. ¿Confirmar?`)) return;
     p.stock=(p.stock||0)+qty;              // vuelve el producto devuelto
     retRemoveUnits(line,qty);              // se elimina su venta de los reportes
-    const items=retState.cart.map(c=>{ const np=prod(c.pid); np.stock=(np.stock||0)-c.qty; return {pid:np.id,qty:c.qty,disc:0}; });
+    const items=retState.cart.map(c=>{ const np=prod(c.pid); np.stock=(np.stock||0)-c.qty; return {pid:np.id,qty:c.qty,disc:0,lt:1}; });
     db.seq=db.seq||{}; const nid=(db.seq.sale||1000); db.seq.sale=nid+1;
     db.sales.push({id:nid,date:todayISO(),pay:'Cambio',disc:0,items:items});   // productos nuevos como venta
     logDevolucion({tipo:'cambio',pidOut:p.id,qtyOut:qty,nuevos:retState.cart.map(c=>({pid:c.pid,qty:c.qty})),abono:diff,ventaOriginal:retState.saleId,ventaNueva:nid});
@@ -1772,7 +1805,7 @@ function renderLiqSheet(store){
       <p class="muted no-print" style="margin-top:6px">El motivo lo registra la administración y queda guardado; el emprendedor lo ve en su enlace.</p>`;
   }
   return `
-    <div class="card liq-sheet">
+    <div class="card liq-sheet${d.lines.length>60?' xdense':(d.lines.length>34?' dense':'')}">
       <div class="liq-head">${htmlesc(store)}</div>
       ${cfg.responsable?`<div class="liq-resp">${htmlesc(cfg.responsable)}</div>`:''}
       <div class="muted no-print" style="margin:2px 0 12px">Liquidación de ${mes} · ${anio}</div>
