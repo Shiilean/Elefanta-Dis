@@ -37,11 +37,13 @@ select.sf{font:inherit;font-size:16px;padding:9px 12px;border-radius:12px;border
 .kpi:hover{transform:translateY(-2px)}.kpi[aria-expanded=true]{border-color:var(--acc)}
 .kpi .l{font-size:12.5px;color:var(--mute)}
 .kpi .big{font-size:clamp(20px,2.1vw,26px);font-weight:700;white-space:nowrap;letter-spacing:-.01em}
-.kpi svg{width:100%;height:24px;margin-top:4px}
+.kpi svg{width:100%;height:24px;margin-top:4px}.kpi svg.dbar{height:30px}
 .k2 .kpi{padding:10px 12px 8px}.k2 .big{font-size:clamp(17px,1.7vw,21px)}
 .glab{font-size:13px;font-weight:600;margin:16px 0 8px;opacity:.85}
 .d{font-size:13px;font-weight:600;white-space:nowrap}.d.up{color:var(--pos)}.d.dn{color:var(--neg)}
 .det{background:var(--tile);color:var(--ink);border-radius:14px;margin-top:10px;padding:14px 16px;display:none}.det.on{display:block}
+.cdt{font-size:14px}.cdh{display:grid;grid-template-columns:minmax(0,1fr) 6.5em 6.5em 6.5em;gap:8px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line)}.cdh small,.cdp small{display:block;color:var(--mute);font-size:12px}.cdt>.cdh:first-child{color:var(--mute);font-size:12.5px}details>summary.cdh{cursor:pointer;list-style:none}details>summary.cdh::-webkit-details-marker{display:none}details[open]>summary.cdh{background:var(--bg)}.cdp{display:grid;grid-template-columns:minmax(0,1fr) 6.5em 6.5em 6.5em;gap:8px;padding:6px 2px 6px 16px;border-bottom:1px dashed var(--line)}.cdt-t{border-bottom:0}
+@media(max-width:600px){.cdh,.cdp{grid-template-columns:minmax(0,1fr) 4.8em 4.8em 4.8em;font-size:13px}}
 .det h3{margin:0 0 8px;font-size:16px}
 .minis{display:flex;align-items:flex-end;gap:3px;height:70px;margin:10px 0 4px}
 .minis i{flex:1;background:var(--teal);border-radius:3px 3px 0 0;min-height:2px}.minis i.cur{background:var(--acc)}.minis i.neg{background:var(--neg)}
@@ -84,6 +86,24 @@ td small{display:block;color:var(--mute);font-size:12px}
 @media(max-width:800px){.fxg{grid-template-columns:1fr}.dnut{max-width:200px}}
 details.cfg{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}details.cfg summary{cursor:pointer;font-weight:600;font-size:14px;min-height:30px}
 .p.opt{padding:4px 18px}.cfg0>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px;min-height:44px;font-weight:600}.cfg0>summary::-webkit-details-marker{display:none}.cfg0>summary::after{content:'▾';margin-left:auto;color:var(--mute)}.cfg0[open]>summary::after{content:'▴'}.cfg0>summary small{font-weight:400;color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.oh{font-size:14px;margin:14px 0 4px}.cfg0[open]{padding-bottom:14px}
+.cmplab{margin:-6px 0 14px;font-size:14px;opacity:.85}
+.kpi.nc{cursor:default}.kpi.nc:hover{transform:none}.kpis.sp{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.kpis.sp .kpi svg.dbar{height:30px}
+.phead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start}.seg.sm{background:var(--bg)}.seg.sm button{padding:7px 12px;font-size:13px}
+.fig.sm{min-height:200px}
+.cline{stroke-dasharray:1;stroke-dashoffset:1;animation:cdraw 1.6s ease-out forwards}@keyframes cdraw{to{stroke-dashoffset:0}}
+.carea{opacity:0;animation:cfade 1s .5s forwards}@keyframes cfade{to{opacity:1}}
+.cpulse{fill:none;stroke:var(--tealD);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:cpl 1.8s ease-out infinite}@keyframes cpl{from{transform:scale(1);opacity:.8}to{transform:scale(3.2);opacity:0}}
+.cbar{transform-box:fill-box;transform-origin:bottom;animation:cgrow .9s cubic-bezier(.2,.8,.2,1) both}@keyframes cgrow{from{transform:scaleY(0)}}
+.dvs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}.dvs div{background:var(--bg);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.dvs span{font-size:12.5px;color:var(--mute)}.dvs b{font-size:20px}.dvs small{color:var(--mute);font-size:12px}
+.vbig{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.vbig b{font-size:34px;font-weight:700}.vbig span{width:100%;font-size:13px;color:var(--mute)}.vbig+svg.dbar{width:100%;height:40px;margin-top:8px}
+.vconv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.vconv div{background:var(--bg);border-radius:12px;padding:10px 12px}.vconv span{display:block;font-size:12.5px;color:var(--mute)}.vconv b{font-size:22px}.vconv small{display:block;font-size:12px;color:var(--mute)}
+.wsplit{display:flex;height:14px;border-radius:8px;overflow:hidden;margin:8px 0 6px;background:var(--line)}.wsplit i{display:block;height:100%;transform-origin:left;animation:wgrow 1.2s cubic-bezier(.2,.8,.2,1) both}@keyframes wgrow{from{transform:scaleX(0)}}
+.splitl2{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute);flex-wrap:wrap}.splitl2 b{color:var(--ink)}
+.payg{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:16px;align-items:center}
+.brow{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.brow:last-of-type{border-bottom:0}.bn small{display:block;font-size:12px;color:var(--mute)}
+.bbar{position:relative;height:14px;background:var(--line);border-radius:7px}.bbar i{display:block;height:100%;border-radius:7px;transform-origin:left;animation:wgrow 1.1s cubic-bezier(.2,.8,.2,1) both}.bbar u{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;background:#7d8f91;border-radius:2px}
+@media(max-width:700px){.dvs{grid-template-columns:repeat(2,minmax(0,1fr))}.payg{grid-template-columns:1fr}.brow{grid-template-columns:minmax(0,7em) minmax(0,1fr) auto}}
+@media(prefers-reduced-motion:reduce){.cline,.carea,.cbar,.wsplit i,.bbar i,.cpulse{animation:none;stroke-dashoffset:0;opacity:1}}
 .pstat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}.pstat div{background:var(--bg);border-radius:12px;padding:12px;font-size:13px;color:var(--mute)}.pstat b,.pstat .chip{display:inline-block;font-size:24px;color:var(--ink);margin-bottom:4px}.pstat b{display:block}
 @media(max-width:600px){.pstat{grid-template-columns:1fr}}
 .fbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:8px}.fcol em{display:block;text-align:center;font-style:normal;font-size:13px;color:var(--mute)}.fplot{position:relative;height:190px}.fplot::before{content:'';position:absolute;left:-6px;right:-6px;top:50%;border-top:1px dashed var(--line)}.fplot span{position:absolute;left:20%;width:60%;border-radius:6px}.fplot b{position:absolute;left:0;right:0;text-align:center;font-size:clamp(15px,2vw,19px);white-space:nowrap}
@@ -128,7 +148,7 @@ body.mon>header,body.mon>main{display:none}body.mon .hud{display:block}
 .hc{background:linear-gradient(160deg,rgba(16,46,54,.78),rgba(6,16,22,.82));border:1px solid rgba(111,243,238,.16);border-radius:20px;padding:clamp(14px,1.6vw,24px);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 14px 44px rgba(0,0,0,.45);position:relative;overflow:hidden}
 .hc::before{content:"";position:absolute;top:0;left:18px;right:18px;height:1px;background:linear-gradient(90deg,transparent,rgba(111,243,238,.7),transparent)}
 .hc h3{margin:0 0 12px;font:600 12px/1.2 Inter;letter-spacing:.16em;text-transform:uppercase;color:#7fc4c9}
-.s5{grid-column:span 5}.s7{grid-column:span 7}.s8{grid-column:span 8}.s4{grid-column:span 4}.s3{grid-column:span 3}.s12{grid-column:span 12}
+.s4k{grid-column:span 4}.s5{grid-column:span 5}.s7{grid-column:span 7}.s8{grid-column:span 8}.s4{grid-column:span 4}.s3{grid-column:span 3}.s12{grid-column:span 12}
 .hnum{font-family:Orbitron,sans-serif;font-weight:800;letter-spacing:.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .glow-t{color:#7ff7f1;text-shadow:0 0 22px rgba(111,243,238,.6)}.glow-c{color:#ff9a7a;text-shadow:0 0 22px rgba(255,122,90,.55)}.glow-g{color:#5dffb0;text-shadow:0 0 22px rgba(77,255,166,.5)}.glow-r{color:#ff5d7a;text-shadow:0 0 22px rgba(255,77,109,.55)}.glow-y{color:#ffd27a;text-shadow:0 0 22px rgba(255,200,100,.5)}
 .hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:center}
@@ -144,9 +164,9 @@ body.mon>header,body.mon>main{display:none}body.mon .hud{display:block}
 @keyframes spin{to{transform:rotate(360deg)}}
 .rin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18%}
 .rin b{font:800 clamp(20px,2.3vw,36px)/1 Orbitron,sans-serif}.rin span{font-size:clamp(11px,.9vw,13px);color:#8fb3b5;margin-top:6px}
-.rings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.rcap{text-align:center;font-size:13px;color:#a9cfd0;margin-top:8px}
+.rings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.rcap{text-align:center;font-size:13px;color:#a9cfd0;margin-top:8px}
 .hk{display:flex;flex-direction:column;gap:6px}.hk .l{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#7fc4c9}.hk .v{font-size:clamp(24px,2.6vw,40px)}
-.hd{font-weight:700;font-size:14px}.hd.up{color:#5dffb0;text-shadow:0 0 10px rgba(77,255,166,.5)}.hd.dn{color:#ff5d7a;text-shadow:0 0 10px rgba(255,77,109,.5)}
+.hbars{width:100%;height:40px;margin-top:4px;filter:drop-shadow(0 0 6px rgba(111,243,238,.5))}.hd{font-weight:700;font-size:14px}.hd.up{color:#5dffb0;text-shadow:0 0 10px rgba(77,255,166,.5)}.hd.dn{color:#ff5d7a;text-shadow:0 0 10px rgba(255,77,109,.5)}
 .hfig{position:relative;height:clamp(200px,30vh,340px)}.hfig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .hline{fill:none;stroke:#6ff3ee;stroke-width:2.5;filter:drop-shadow(0 0 6px #6ff3ee);stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.2s ease-out forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
@@ -163,7 +183,7 @@ body.mon>header,body.mon>main{display:none}body.mon .hud{display:block}
 .tk{display:inline-block;padding-left:100%;animation:marq 38s linear infinite;font-size:clamp(14px,1.1vw,17px);color:#cfeeee}.tk b{color:#7ff7f1;margin:0 10px}
 @keyframes marq{to{transform:translateX(-100%)}}
 @media(max-width:1000px){.s5,.s7,.s8,.s4{grid-column:span 12}.s3{grid-column:span 6}}
-@media(max-width:560px){.hero{grid-template-columns:1fr}.hero .ring{max-width:190px}.rings{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.rin span{display:none}.s3{grid-column:span 6}.hclock{margin-left:0}}
+@media(max-width:560px){.rings .ring{max-width:150px}.s4k{grid-column:span 6}.s4k:nth-of-type(3n+2){grid-column:span 12}.hero{grid-template-columns:1fr}.hero .ring{max-width:190px}.rings{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.rin span{display:none}.s3{grid-column:span 6}.hclock{margin-left:0}}
 @media(prefers-reduced-motion:reduce){.hud::after,.rspin,.tk,.pd,.hlive i,.hpulse{animation:none}.rfg,.hline,.harea,.split i{animation:none;stroke-dashoffset:0;opacity:1}.tk{padding-left:0;white-space:normal}}
 @media(max-width:900px){.p,.p.w8,.p.w6{grid-column:span 12}}
 @media(max-width:600px){.wsum{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{min-height:240px}table{font-size:13px}.hide-s{display:none}.heat{gap:3px}.heat div{padding:8px 1px;font-size:11px}.heat b{font-size:11px}}
@@ -176,39 +196,27 @@ body.mon>header,body.mon>main{display:none}body.mon .hud{display:block}
   <div class="brandrow"><img src="data:image/png;base64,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" alt=""><span class="brand">Elefanta</span><span style="font-size:14px;opacity:.85">Panel de gestión</span><span class="sp"></span><span class="clock" id="clock"></span><span class="src" id="src">Cargando…</span><button class="mbtn" id="monBtn">Modo monitor</button></div>
   <div class="conn" id="conn" role="alert"></div>
   <h1 id="ttl">Preparando el panel…</h1>
+  <p class="cmplab" id="cmpLab"></p>
   <div class="ctrl">
-    <div class="seg" id="per" role="group" aria-label="Periodo"><button data-v="d" aria-pressed="false">Día</button><button data-v="s" aria-pressed="false">Semana</button><button data-v="m" aria-pressed="true">Mes</button></div>
-    <div class="seg" id="chn" role="group" aria-label="Canal"><button data-v="all" aria-pressed="true">Todo</button><button data-v="tienda" aria-pressed="false">Tienda</button><button data-v="web" aria-pressed="false">Web</button></div>
+    <div class="seg" id="chn" role="group" aria-label="Canal"><button data-v="all" aria-pressed="true">Todo</button><button data-v="tienda" aria-pressed="false">Tienda física</button><button data-v="web" aria-pressed="false">Página web</button></div>
     <select class="sf" id="sf" aria-label="Marca"></select>
   </div>
-  <div class="kpis" id="kpis"></div>
-  <div class="det" id="det" aria-live="polite"></div>
-  <div class="glab">Operación</div>
-  <div class="kpis k2" id="kpis2"></div>
+  <div class="kpis sp" id="kpis"></div>
 </div></header>
 
 <main class="band"><div class="wrap">
   <div class="grid">
-    <section class="p w8 ms" id="p-att"><h2>Requiere atención</h2><p class="s">Alertas según tus umbrales · toca una para ir al detalle</p><div id="att"></div></section>
-    <section class="p ms" id="p-goal"><h2>Meta del mes</h2><p class="s" id="goalSub"></p><div id="goal"></div>
-      <div class="gin"><label>Meta de ventas<input id="gv" inputmode="numeric"></label><label>Meta ingreso Elefanta<input id="gi" inputmode="numeric"></label></div></section>
-
-    <section class="p w8 ms" id="p-trend"><h2>Ventas e ingreso de Elefanta</h2><p class="s" id="trendSub"></p>
-      <div class="fig" id="fig"><svg id="chart"></svg><div class="tip" id="tip"></div></div>
-      <div class="leg"><span><b style="background:var(--teal)"></b>Productos propios</span><span><b style="background:var(--tan)"></b>Marcas en consignación</span><span><b style="background:var(--acc);border-radius:50%"></b>Ingreso Elefanta</span></div>
-    </section>
-    <section class="p ms" id="p-pay"><h2>Medios de pago</h2><p class="s">Del periodo seleccionado</p><div id="pay"></div>
-      <h2 style="margin-top:18px">Por día de la semana</h2><p class="s">Venta promedio, últimas 8 semanas</p><div class="heat" id="heat"></div></section>
-
+    <section class="p w8" id="p-cmp"><div class="phead"><div><h2>Este mes vs mes anterior</h2><p class="s" id="cmpSub"></p></div><div class="seg sm" id="cmpMode" role="group" aria-label="Vista"><button data-v="acc" aria-pressed="true">Acumulado</button><button data-v="day" aria-pressed="false">Diario</button></div></div>
+      <div class="fig" id="cfig"><svg id="csvg"></svg><div class="tip" id="ctip"></div></div>
+      <div class="leg"><span><b style="background:var(--tealD)"></b>Este mes</span><span><b style="background:#a3b4b6"></b>Mes anterior</span><span class="lacc"><b style="background:var(--acc)"></b>Meta para ganar</span></div></section>
+    <section class="p" id="p-att"><h2>Requiere atención</h2><p class="s">Toca una alerta para ir al detalle</p><div id="att"></div></section>
+    <section class="p w8" id="p-cnt"><h2>Cantidad de ventas por día</h2><p class="s" id="cntSub"></p><div class="fig sm" id="nfig"><svg id="nsvg"></svg><div class="tip" id="ntip"></div></div><div class="dvs" id="dvs"></div></section>
+    <section class="p" id="p-vis"><h2>Visitas a la página web</h2><p class="s" id="visSub"></p><div id="vis"></div><div id="webc"></div></section>
+    <section class="p w6" id="p-pay2"><h2>Ingresos por medio de pago</h2><p class="s" id="paySub"></p><div class="payg"><div id="payD"></div><div id="payL"></div></div></section>
+    <section class="p w6" id="p-brand2"><h2>Vendido por marca</h2><p class="s" id="brSub"></p><div id="brL"></div><details class="cfg" id="brCom"><summary>Comisión y arriendo por marca</summary><div id="brComT"></div></details></section>
+    <section class="p w12" id="p-plan"><h2>Este mes vs lo necesario para ganar</h2><p class="s" id="planSub"></p><div id="plan"></div></section>
     <section class="p w6" id="p-rec"><h2>Recomendaciones</h2><p class="s">Marketing y finanzas, a partir de tus datos</p><div id="rec"></div></section>
     <section class="p w6" id="p-flow"><h2>Flujo de caja</h2><p class="s" id="flowSub">Últimos 3 meses · lo que entra menos lo que sale</p><div class="fbar" id="flowBars"></div></section>
-
-    <section class="p w12" id="p-plan"><h2>Este mes vs lo necesario para ganar</h2><p class="s" id="planSub"></p><div id="plan"></div></section>
-    <section class="p w12" id="p-web"><h2>Página web vs tienda física</h2><p class="s" id="webSub"></p><div id="webc"></div></section>
-
-    <section class="p w8" id="p-brands"><h2>Marcas</h2><p class="s">Qué deja cada marca a Elefanta y cuánto se le liquida</p><div class="scroll"><table id="brands"></table></div></section>
-    <section class="p" id="p-cat"><h2>Categorías</h2><p class="s">Ventas y ganancia para Elefanta</p><div id="cats"></div></section>
-
     <section class="p w12" id="p-fixed"><h2>Gastos fijos y punto de equilibrio</h2><p class="s">Gastos mensuales de Elefanta, editables</p><div class="fxg"><div class="fxd" id="fxDonut"></div><div id="fixed" class="fc"></div><div class="fxd" id="be"></div></div></section>
 
     <section class="p w12 opt" id="p-src"><details class="cfg0"><summary><span>Opciones</span><small id="srcSub"></small></summary><h3 class="oh">Conexión</h3>
@@ -218,6 +226,8 @@ body.mon>header,body.mon>main{display:none}body.mon .hud{display:block}
       <button class="btn" id="sGo">Conectar programa</button> <button class="btn" id="wGo">Conectar WooCommerce</button> <button class="btn g" id="sJson">Cargar copia .json</button> <button class="btn g" id="sDemo">Datos de ejemplo</button>
       <input type="file" id="fJson" accept=".json,application/json" hidden>
       <p class="note" id="sMsg"></p>
+      <h3 class="oh">Visitas web</h3><div class="srcf"><label>URL del contador de visitas (/exec) o CSV publicado<input id="vUrl" placeholder="https://script.google.com/macros/s/…/exec"></label></div><button class="btn g" id="vGo">Conectar visitas</button>
+      <p class="note" style="margin-top:4px">Pega la URL del contador de visitas de Elefanta (Apps Script). También sirve un CSV publicado con columnas fecha,visitas.</p>
       <h3 class="oh">Umbrales de alertas</h3><div class="th" id="th"></div></details></section>
   </div>
 </div></main>
@@ -289,6 +299,12 @@ function demoDB(){
   return{stores,categories:[...new Set(products.map(p=>p.cat))],products,sales,purchases,devoluciones,storeConfig,trash:[],lastModified:new Date().toISOString()};
 }
 
+function demoVis(db){const v={};let seed=5;const R=()=>(seed=seed*16807%2147483647)/2147483647,cnt={};db.sales.filter(s=>s.pay=='Pasarela web').forEach(s=>cnt[s.date]=(cnt[s.date]||0)+1);
+  const t=new Date();for(let d=400;d>=0;d--){const x=new Date(t);x.setDate(x.getDate()-d);const k=iso(x),wd=[1.1,.8,.85,.9,1,1.15,1.3][x.getDay()];v[k]=Math.round((40+(cnt[k]||0)*55)*wd*(.8+R()*.4))}return v}
+function parseVis(txt){const o={};txt.split(/\r?\n/).forEach(l=>{const c=l.split(/[;,\t]/).map(x=>x.trim().replace(/^"|"$/g,''));if(c.length<2)return;const d0=c[0],n=parseFloat(String(c[1]).replace(/\./g,'').replace(',','.'));if(!isFinite(n))return;
+  let m,d;if(m=d0.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))d=`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;else if(m=d0.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/))d=`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;else if(m=d0.match(/^(\d{4})(\d{2})(\d{2})$/))d=`${m[1]}-${m[2]}-${m[3]}`;else return;o[d]=(o[d]||0)+n});return o}
+async function loadVis(url,quiet){try{const r=await fetch(/script\.google\.com\/macros\/.+\/exec$/.test(url)?url+'?a=data&t='+Date.now():url);if(!r.ok)throw new Error('respondió '+r.status);const o=parseVis(await r.text());if(!Object.keys(o).length)throw new Error('no encontré filas fecha,visitas');VIS=o;VSRC='live';render();if(!quiet)$('sMsg').textContent=`Visitas conectadas: ${Object.keys(o).length} días.`}
+  catch(e){if(!quiet)$('sMsg').textContent='No se pudieron leer las visitas ('+e.message+'). Revisa que la hoja esté publicada como CSV.'}}
 function demoWoo(db){let seed=77;const R=()=>(seed=seed*16807%2147483647)/2147483647,P={};db.products.forEach(p=>P[p.id]=p);const out=[];
   const sh=(d,n)=>{const t=new Date(d+'T12:00');t.setDate(t.getDate()-n);return iso(t)};
   db.sales.filter(s=>s.pay=='Pasarela web').forEach(s=>{if(R()<.05)return;const r=R(),lag=r<.65?0:r<.8?1:r<.92?2:3+Math.floor(R()*3);
@@ -368,7 +384,9 @@ function agg(a,b,F=OK){
   s.res=s.prAll+perDay(rentM(true))*s.days-perDay(fixM())*s.days;return s;
 }
 const ALL=()=>true;
-function windows(){const N=D.length-1,L={d:1,s:7,m:30}[per];return{cur:[N-L+1,N],prev:[N-2*L+1,N-L]}}
+function windows(){const N=D.length-1,t=D[N].t;let a=N;while(a>0&&D[a-1].t.getMonth()==t.getMonth()&&D[a-1].t.getFullYear()==t.getFullYear())a--;
+  const el=N-a+1,pb=Math.max(0,a-1);let pa=pb;while(pa>0&&D[pa-1].t.getMonth()==D[pb].t.getMonth())pa--;const pe=Math.min(pb,pa+el-1),M1=MES[t.getMonth()],M0=MES[D[pb].t.getMonth()];
+  return{cur:[a,N],prev:[pa,pe],prevFull:[pa,pb],el,dim:new Date(t.getFullYear(),t.getMonth()+1,0).getDate(),M1,M0,lab:el>1?`1–${el} ${M1} vs 1–${el} ${M0}`:`1 ${M1} vs 1 ${M0}`}}
 function months(n){const N=D.length-1,L=D[N].t,B=[];for(let j=n-1;j>=0;j--){const y=new Date(L.getFullYear(),L.getMonth()-j,1);let a=-1,b=-1;
   for(let i=0;i<D.length;i++){const t=D[i].t;if(t.getFullYear()==y.getFullYear()&&t.getMonth()==y.getMonth()){if(a<0)a=i;b=i}}
   if(a>=0)B.push({a,b,lab:MES[y.getMonth()],full:MES[y.getMonth()]+' '+y.getFullYear()+(j==0?' (en curso)':''),y})}return B}
@@ -384,12 +402,10 @@ function lastSale(pid){for(let i=D.length-1;i>=0;i--)if(D[i].L.some(l=>l.pid==pi
 // ---------- KPIs ----------
 const K=[
  {id:'v',l:'Ventas totales',f:s=>s.v,fmt:short,sub:s=>short(s.mv)+' propio · '+short(s.bv)+' marcas'},
- {id:'in',l:'Ingreso Elefanta',f:s=>s.inc,fmt:short,sub:s=>pp(s.v?s.inc/s.v:0)+' de lo vendido'},
- {id:'own',l:'Margen propio',f:s=>s.own,fmt:short,sub:s=>pp(s.mv?s.own/s.mv:0)+' sobre venta propia'},
- {id:'com',l:'Comisión + arriendo',f:s=>s.com+s.rent,fmt:short,sub:s=>short(s.rent)+' de arriendos'},
+ {id:'com',l:'Comisión + arriendo',f:s=>s.com+s.rent,fmt:short,sub:s=>short(s.com)+' comisión · '+short(s.rent)+' arriendo · ver por marca'},
  {id:'res',l:'Resultado',f:s=>s.res,fmt:short,sub:()=>'ingreso − gastos fijos',all:1},
  {id:'o',l:'N° de ventas',f:s=>s.o,fmt:int},
- {id:'t',l:'Ticket promedio',f:s=>s.o?s.v/s.o:0,fmt:short,sub:s=>(s.o?s.q/s.o:0).toFixed(1).replace('.',',')+' uds por venta'},
+ {id:'dd',l:'Ventas de hoy',f:s=>s.days?s.v/s.days:0,fmt:short,daily:1},
  {id:'web',l:'Ventas web',g:1,f:s=>s.all?s.web/s.all:0,fmt:pp,pt:1,sub:s=>short(s.web)+' por la página web',all:1},
  {id:'q',l:'Unidades',g:1,f:s=>s.q,fmt:int},
  {id:'dc',l:'Descuentos',g:1,f:s=>s.dc,fmt:short,inv:1,sub:s=>pp(s.g?s.dc/s.g:0)+' del precio lista'},
@@ -402,18 +418,96 @@ function spark(v){const mx=Math.max(...v),mn=Math.min(...v),r=mx-mn||1;if(v.leng
 let B=[],W={};
 function render(){
   if(!D.length)return;W=windows();B=buckets();
-  const cur=agg(...W.cur),prev=agg(...W.prev);
-  const lab={d:'hoy vs ayer',s:'últimos 7 días vs 7 anteriores',m:'últimos 30 días vs 30 anteriores'}[per];
-  const vc=cur.v/prev.v-1,pn={d:'Hoy',s:'Esta semana',m:'En 30 días'}[per];
-  $('ttl').textContent=cur.v?`${pn} vendiste ${short(cur.v)}${isFinite(vc)?' ('+pc(vc)+')':''} y a Elefanta le quedaron ${short(cur.inc)}`:`${pn} no hay ventas registradas`;
-  $('trendSub').textContent={d:'Últimos 30 días',s:'Últimas 12 semanas',m:'Últimos 12 meses'}[per]+' · '+lab;
-  const tile=k=>{const a=k.f(cur),b=k.f(prev),x=k.pt?a-b:a/b-1,sv=B.map(bk=>k.f(bk.s));
-    const dd=k.pt?`<span class="d ${(k.inv?-x:x)>=0?'up':'dn'}">${x>=0?'▲':'▼'} ${(Math.abs(x)*100).toFixed(1).replace('.',',')} pts</span>`:(b===0&&a===0?'<span class="d">—</span>':dl(x,k.inv));
-    return `<button class="kpi" id="k-${k.id}" data-k="${k.id}" aria-expanded="${sel==k.id}"><span class="l">${k.l}</span><span class="big">${k.fmt(a)}</span>${dd}${k.sub?`<span class="l">${esc(k.sub(cur))}</span>`:''}${spark(sv)}</button>`};
-  $('kpis').innerHTML=K.filter(k=>!k.g).map(tile).join('');$('kpis2').innerHTML=K.filter(k=>k.g).map(tile).join('');
-  detail();draw();payments(cur);heat();goals();attention();recs();flow();brands(cur);cats(cur);fixed();thr();web();plan();if(document.body.classList.contains('mon'))hud();
+  const cur=agg(...W.cur),prev=agg(...W.prev),vc=cur.v/prev.v-1,MN=W.M1[0].toUpperCase()+W.M1.slice(1);
+  $('ttl').textContent=cur.v?`${MN}: vendiste ${short(cur.v)}${isFinite(vc)?`, ${vc>=0?'+':''}${pc(vc).replace('+','')} vs ${W.M0}`:''}`:`${MN}: aún no hay ventas`;
+  $('cmpLab').textContent=W.lab+' · mismo número de días'+(chn!='all'?' · '+(chn=='web'?'página web':'tienda física'):'')+(sf?' · '+(($('sf').selectedOptions[0]||{}).textContent||''):'');
+  sweet(cur,prev);cmp();cnt(cur,prev);vis(cur,prev);pay2(cur,prev);brand2();attention();recs();flow();fixed();thr();plan();
+  if(document.body.classList.contains('mon'))hud();
 }
-function detail(){const el=$('det');if(!sel){el.className='det';return}
+// ---------- puntos clave ----------
+let cmpMode='acc',VIS={},VSRC=null;const DEF_VIS='https://script.google.com/macros/s/AKfycby7Kc0c2EKiH2if0gCep_v9-oSs0KRuGU7W36FsF64KGxMWeds85gIAx-DmMpe2_c8zDQ/exec'; // contador de visitas de Elefanta
+const dayArr=(a,b,f,F=OK)=>{const o=[];for(let i=a;i<=b;i++)o.push(f(agg(i,i,F),i));return o};
+const mbar=v=>{const mx=Math.max(...v,1),w=100/Math.max(v.length,1);return `<svg viewBox="0 0 100 30" preserveAspectRatio="none" class="dbar">${v.map((x,i)=>{const h=Math.max(1.2,x/mx*28);return `<rect x="${i*w+w*.15}" y="${30-h}" width="${w*.7}" height="${h}" rx=".8" fill="${i==v.length-1?'var(--acc)':'var(--teal)'}"/>`}).join('')}</svg>`};
+const visSum=(a,b)=>{let s=0,n=0;for(let i=a;i<=b;i++){const v=VIS[iso(D[i].t)];if(v!=null){s+=v;n++}}return{s,n}};
+const nDec=x=>x.toFixed(1).replace('.',',');
+function sweet(cur,prev){const el=W.el,[a,N]=W.cur;
+  const dv=dayArr(a,N,s=>s.v),dov=dayArr(a,N,s=>s.o),vc=visSum(a,N),vp=visSum(...W.prev);
+  const webO=x=>agg(...x,l=>l.ch=='web'&&sfOk(l)).o,conv=vc.s?webO(W.cur)/vc.s:NaN,convP=vp.s?webO(W.prev)/vp.s:NaN;
+  const tk=cur.o?cur.v/cur.o:0,tkp=prev.o?prev.v/prev.o:0;
+  const T=[
+   {l:'Ventas del mes',v:short(cur.v),d:cur.v/prev.v-1,sub:`${short(prev.v)} en ${W.lab.split(' vs ')[1]}`,ch:dv},
+   {l:'Ingreso diario',v:short(cur.v/el),d:cur.v/prev.v-1,sub:`promedio por día · hoy ${short(dv.at(-1)||0)}`,ch:dv},
+   {l:'Ventas por día',v:nDec(cur.o/el),d:cur.o/prev.o-1,sub:`${cur.o} venta${cur.o==1?'':'s'} en el mes`,ch:dov},
+   {l:'Ticket promedio',v:short(tk),d:tk/tkp-1,sub:`${nDec(cur.o?cur.q/cur.o:0)} productos por venta`,ch:dayArr(a,N,s=>s.o?s.v/s.o:0)},
+   vc.n?{l:'Visitas web',v:int(vc.s),d:vc.s/vp.s-1,sub:`conversión ${pp(conv)}${isFinite(convP)?` (antes ${pp(convP)})`:''}`,ch:dayArr(a,N,(s,i)=>VIS[iso(D[i].t)]||0)}:{l:'Visitas web',v:'—',d:NaN,sub:'Conecta tus visitas en Opciones',ch:[]}
+  ];
+  $('kpis').innerHTML=T.map(k=>`<div class="kpi nc"><span class="l">${k.l}</span><span class="big">${esc(k.v)}</span>${isFinite(k.d)?dl(k.d):'<span class="d">&nbsp;</span>'}<span class="l">${esc(k.sub)}</span>${k.ch.length?mbar(k.ch):''}</div>`).join('')}
+function cmp(){const[a,N]=W.cur,[pa,pb]=W.prevFull,cv=dayArr(a,N,s=>s.v),pv=dayArr(pa,pb,s=>s.v),acc=x=>{let t=0;return x.map(v=>t+=v)},ca=acc(cv),pacc=acc(pv),el=W.el;
+  const same=pacc[Math.min(el,pacc.length)-1]||0,d=ca.at(-1)/same-1,proj=ca.at(-1)/el*W.dim;
+  $('cmpSub').innerHTML=`Día ${el}: <b>${esc(short(ca.at(-1)||0))}</b> vs ${esc(short(same))} ${isFinite(d)?dl(d):''} · proyección del mes <b>${esc(short(proj))}</b> · ${esc(W.M0)} cerró en ${esc(short(pacc.at(-1)||0))}`;
+  window.__cmp={cv,pv,ca,pacc,proj,dim:W.dim,meta:metaV(D[N].t)};drawCmp()}
+function drawCmp(){const c=window.__cmp,box=$('cfig'),svg=$('csvg');if(!c||!box)return;const w=box.clientWidth,h=box.clientHeight,nar=w<520,l=nar?6:52,r=nar?6:12,t=16,bt=24,iw=w-l-r,ih=h-t-bt;
+  const n=Math.max(c.dim,c.pv.length),acc=cmpMode=='acc',X=i=>l+(n<2?0:i*(iw/(n-1)));$('p-cmp').querySelector('.lacc').style.display=acc?'':'none';
+  let g='';const grid=(mx,Y)=>{if(!nar)for(let k=0;k<=3;k++){const v=mx*k/3;g+=`<line x1="${l}" x2="${w-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${short(v)}</text>`}};
+  if(acc){const mx=Math.max(c.proj||0,c.pacc.at(-1)||0,c.meta)*1.08||1,Y=v=>t+ih-v/mx*ih;grid(mx,Y);
+    g+=`<line x1="${l}" x2="${w-r}" y1="${Y(c.meta)}" y2="${Y(c.meta)}" stroke="var(--acc)" stroke-dasharray="5 5"/><text x="${w-r}" y="${Y(c.meta)-6}" text-anchor="end" font-size="11" fill="var(--acc)">meta ${short(c.meta)}</text>`;
+    const P=a=>a.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(''),pp_=c.pacc.map((v,i)=>[X(i),Y(v)]),cp=c.ca.map((v,i)=>[X(i),Y(v)]);
+    g+=`<path d="${P(pp_)}" fill="none" stroke="#a3b4b6" stroke-width="2" stroke-dasharray="6 5"/>`;
+    if(pp_.length)g+=`<text x="${w-r}" y="${pp_.at(-1)[1]+(pp_.at(-1)[1]<t+24?16:-8)}" text-anchor="end" font-size="11" fill="var(--mute)">${esc(W.M0)} ${short(c.pacc.at(-1))}</text>`;
+    if(cp.length){const last=cp.at(-1);
+      g+=`<defs><linearGradient id="cga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a9ba0" stop-opacity=".35"/><stop offset="1" stop-color="#5a9ba0" stop-opacity="0"/></linearGradient></defs>`;
+      if(cp.length>1)g+=`<path class="carea" d="${P(cp)}L${last[0]} ${t+ih}L${cp[0][0]} ${t+ih}Z" fill="url(#cga)"/><path class="cline" d="${P(cp)}" pathLength="1" fill="none" stroke="var(--tealD)" stroke-width="3" stroke-linejoin="round"/>`;
+      g+=`<line x1="${last[0]}" y1="${last[1]}" x2="${X(c.dim-1)}" y2="${Y(c.proj)}" stroke="var(--tealD)" stroke-width="2" stroke-dasharray="2 5" opacity=".8"/>
+      <circle class="cpulse" cx="${last[0]}" cy="${last[1]}" r="5"/><circle cx="${last[0]}" cy="${last[1]}" r="5" fill="var(--tealD)" stroke="var(--card)" stroke-width="2"/>
+      <text x="${Math.min(last[0]+10,w-r-70)}" y="${last[1]-12}" font-size="13" font-weight="700" fill="var(--tealD)">${short(c.ca.at(-1))}</text>`}}
+  else{const mx=Math.max(...c.cv,...c.pv,1)*1.1,Y=v=>t+ih-v/mx*ih,st=iw/n,bw=Math.max(1.5,st*.36);grid(mx,Y);
+    for(let i=0;i<n;i++){const x=l+i*st+st/2;if(c.pv[i]!=null)g+=`<rect class="cbar" x="${x-bw}" y="${Y(c.pv[i])}" width="${bw}" height="${t+ih-Y(c.pv[i])}" fill="#c5d1d2" rx="1.5"/>`;
+      if(c.cv[i]!=null)g+=`<rect class="cbar" x="${x}" y="${Y(c.cv[i])}" width="${bw}" height="${t+ih-Y(c.cv[i])}" fill="${i==c.cv.length-1?'var(--acc)':'var(--tealD)'}" rx="1.5"/>`}}
+  const sx=i=>acc?X(i):l+i*(iw/n)+iw/n/2;[0,9,19,n-1].filter((v,i,a)=>v<n&&a.indexOf(v)==i).forEach(i=>{g+=`<text x="${sx(i)}" y="${h-6}" text-anchor="${i==0&&acc?'start':i==n-1&&acc?'end':'middle'}" font-size="11" fill="var(--mute)">día ${i+1}</text>`});
+  g+=Array.from({length:n},(_,i)=>`<rect data-i="${i}" x="${acc?X(i)-iw/(n-1||1)/2:l+i*(iw/n)}" y="${t}" width="${acc?iw/(n-1||1):iw/n}" height="${ih}" fill="transparent"/>`).join('');svg.innerHTML=g}
+function tipOn(svgId,boxId,tipId,fn){const svg=$(svgId),box=$(boxId),tip=$(tipId);svg.addEventListener('pointermove',e=>{const i=e.target.dataset?.i;if(i==null){tip.style.display='none';return}tip.innerHTML=fn(+i);tip.style.display='block';
+  const fr=box.getBoundingClientRect();let x=e.clientX-fr.left+12;if(x+tip.offsetWidth>fr.width)x=e.clientX-fr.left-tip.offsetWidth-12;tip.style.left=Math.max(0,x)+'px';tip.style.top=Math.max(0,e.clientY-fr.top-tip.offsetHeight-8)+'px'});svg.addEventListener('pointerleave',()=>tip.style.display='none')}
+tipOn('csvg','cfig','ctip',i=>{const c=window.__cmp,a=cmpMode=='acc',cu=a?c.ca[i]:c.cv[i],pv=a?c.pacc[i]:c.pv[i];return `<b>Día ${i+1}${a?' · acumulado':''}</b><br>${esc(W.M1)}: ${cu==null?'—':money(cu)}<br>${esc(W.M0)}: ${pv==null?'—':money(pv)}`});
+function cnt(cur,prev){const[a,N]=W.cur,[pa,pb]=W.prevFull,co=dayArr(a,N,s=>s.o),pd=dayArr(pa,pb,s=>s.o),pavg=pd.reduce((q,x)=>q+x,0)/(pd.length||1),el=W.el;
+  window.__cnt={co,pavg,dim:W.dim,dates:co.map((_,i)=>D[a+i].t)};
+  const rec=Math.max(...co),ri=co.indexOf(rec),av=weekday(),bd=[1,2,3,4,5,6,0].sort((x,y)=>av[y]-av[x])[0],upv=cur.o?cur.q/cur.o:0,upp=prev.o?prev.q/prev.o:0;
+  $('cntSub').textContent=`Barras: ventas de cada día de ${W.M1} · línea punteada: promedio diario de ${W.M0} (${nDec(pavg)})`;
+  $('dvs').innerHTML=[['Promedio por día',nDec(cur.o/el),dl(cur.o/prev.o-1)],['Productos por venta',nDec(upv),isFinite(upv/upp)?dl(upv/upp-1):''],['Día récord del mes',rec?`${rec} ventas`:'—',rec?`<small>${D[a+ri].t.getDate()} ${W.M1}</small>`:''],['Mejor día de la semana',DOW[bd],`<small>${short(av[bd])} promedio</small>`]]
+    .map(([l,v,d])=>`<div><span>${l}</span><b>${esc(v)}</b>${d}</div>`).join('');drawCnt()}
+function drawCnt(){const c=window.__cnt,box=$('nfig'),svg=$('nsvg');if(!c||!box)return;const w=box.clientWidth,h=box.clientHeight,l=6,r=6,t=18,bt=20,iw=w-l-r,ih=h-t-bt,n=c.dim,st=iw/n,bw=st*.62,mx=Math.max(...c.co,c.pavg,1)*1.18,Y=v=>t+ih-v/mx*ih;
+  let g=`<line x1="${l}" x2="${w-r}" y1="${Y(c.pavg)}" y2="${Y(c.pavg)}" stroke="#a3b4b6" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  for(let i=0;i<n;i++){const x=l+i*st+(st-bw)/2,v=c.co[i];if(v==null){g+=`<rect x="${x}" y="${t+ih-2}" width="${bw}" height="2" fill="var(--line)"/>`;continue}
+    g+=`<rect class="cbar" x="${x}" y="${Y(v)}" width="${bw}" height="${Math.max(0,t+ih-Y(v))}" rx="2" fill="${i==c.co.length-1?'var(--acc)':v>=c.pavg?'var(--tealD)':'var(--teal)'}"/>`;if(st>16&&v)g+=`<text x="${x+bw/2}" y="${Y(v)-4}" text-anchor="middle" font-size="10" fill="var(--mute)">${v}</text>`}
+  [0,9,19,n-1].forEach(i=>g+=`<text x="${l+i*st+st/2}" y="${h-4}" text-anchor="middle" font-size="11" fill="var(--mute)">${i+1}</text>`);
+  g+=Array.from({length:c.co.length},(_,i)=>`<rect data-i="${i}" x="${l+i*st}" y="${t}" width="${st}" height="${ih}" fill="transparent"/>`).join('');svg.innerHTML=g}
+tipOn('nsvg','nfig','ntip',i=>{const c=window.__cnt;return `<b>${DOW[c.dates[i].getDay()]} ${c.dates[i].getDate()} ${MES[c.dates[i].getMonth()]}</b><br>${c.co[i]} venta${c.co[i]==1?'':'s'}`});
+new ResizeObserver(()=>drawCmp()).observe($('cfig'));new ResizeObserver(()=>drawCnt()).observe($('nfig'));
+function vis(cur,prev){const[a,N]=W.cur,vc=visSum(a,N),vp=visSum(...W.prev),F=c=>l=>l.ch==c&&sfOk(l),wo=agg(a,N,F('web')),wop=agg(...W.prev,F('web'));
+  if(vc.n){const conv=wo.o/vc.s,convP=vp.s?wop.o/vp.s:NaN;$('visSub').textContent=W.lab+(VSRC=='demo'?' · ejemplo':'');
+    $('vis').innerHTML=`<div class="vbig"><b>${int(vc.s)}</b>${dl(vc.s/vp.s-1)}<span>visitas · ${int(vc.s/W.el)} por día</span></div>${mbar(dayArr(a,N,(s,i)=>VIS[iso(D[i].t)]||0))}
+    <div class="vconv"><div><span>Conversión</span><b>${pp(conv)}</b><small>${wo.o} pedidos web / ${int(vc.s)} visitas</small></div><div><span>Mes anterior</span><b>${pp(convP)}</b><small>mismos días</small></div></div>`}
+  else{$('visSub').textContent='Sin datos de visitas';$('vis').innerHTML='<p class="note" style="margin:0 0 10px">Instala el contador de visitas en tu página y pega su URL en Opciones para ver visitas y conversión.</p>'}
+  const t=agg(a,N,F('tienda')).v,wv=wo.v,tot=t+wv||1;
+  $('webc').innerHTML=`<div style="margin-top:16px;font-weight:600;font-size:14px">Página web vs tienda física</div><div class="wsplit"><i style="width:${t/tot*100}%;background:var(--tealD)"></i><i style="width:${wv/tot*100}%;background:var(--acc)"></i></div><div class="splitl2"><span>Tienda <b>${esc(short(t))}</b> · ${esc(pp(t/tot))}</span><span>Web <b>${esc(short(wv))}</b> · ${esc(pp(wv/tot))}</span></div>`}
+const PCOL={'Débito':'#5a9ba0','Efectivo':'#b49e7e','Transferencia':'#7fa8c9','Pasarela web':'#e8836b','Cambio':'#a3b4b6'};
+function pay2(cur,prev){const fold=o=>{const m={};Object.entries(o).forEach(([n,v])=>{const k=n=='Página web (sin anotar)'?'Pasarela web':n;m[k]=(m[k]||0)+v});return m},pc_=fold(cur.pay),pq=fold(prev.pay),L=Object.entries(pc_).sort((a,b)=>b[1]-a[1]),tot=cur.v||1;
+  $('paySub').textContent=W.lab;
+  $('payD').innerHTML=L.length?donut(L.map(([n,v])=>({n:payLbl(n),v,c:PCOL[n]||'#8fb8a0'})),short(cur.v),'ingresos del mes'):'';
+  $('payL').innerHTML=L.map(([n,v])=>`<div class="fxr"><i style="background:${PCOL[n]||'#8fb8a0'}"></i><span>${esc(payLbl(n))}<small>${esc(pp(v/tot))} del total</small></span><span class="num"><b>${esc(short(v))}</b><br>${pq[n]?dl(v/pq[n]-1):'<span class="d">nuevo</span>'}</span></div>`).join('')||'<p class="note">Sin ventas en el periodo.</p>'}
+function brand2(){const F=l=>chn=='all'||l.ch==chn,c=agg(...W.cur,F),p=agg(...W.prev,F),rows=[MOTHER,...brandList()].map(n=>({n,v:(c.S[n]||{}).v||0,q:(c.S[n]||{}).q||0,pv:(p.S[n]||{}).v||0})).sort((a,b)=>b.v-a.v),mx=Math.max(...rows.map(r=>Math.max(r.v,r.pv)),1);
+  $('brSub').textContent=W.lab+' · la marca gris es lo vendido en '+W.M0;
+  $('brL').innerHTML=rows.map(r=>`<div class="brow"><span class="bn">${esc(r.n==MOTHER?'Elefanta (propio)':r.n)}<small>${r.q} uds</small></span><span class="bbar"><i style="width:${r.v/mx*100}%;background:${r.n==MOTHER?'var(--tealD)':'var(--tan)'}"></i>${r.pv?`<u style="left:${r.pv/mx*100}%"></u>`:''}</span><span class="num"><b>${esc(short(r.v))}</b><br>${r.pv?dl(r.v/r.pv-1):'<span class="d">—</span>'}</span></div>`).join('');
+  if($('brCom').open){const t=document.createElement('div');comDetail(t);$('brComT').innerHTML=t.innerHTML.replace(/^<h3>[^<]*<\/h3>/,'')}}
+
+function comDetail(el){const s=agg(...W.cur,ALL),days=s.days;let tc=0,ta=0;
+  const rows=brandList().map(n=>{const c=cfg(n),arr=c.arriendo*days/30.4,prods=Object.entries(s.P).map(([pid,x])=>({p:PR[pid],...x})).filter(x=>x.p&&x.p.store==n&&x.pr>0).sort((a,b)=>b.pr-a.pr),com=prods.reduce((q,x)=>q+x.pr,0);tc+=com;ta+=arr;return{n,c,arr,com,prods}}).sort((a,b)=>(b.com+b.arr)-(a.com+a.arr));
+  el.className='det on';
+  el.innerHTML=`<h3>Comisión y arriendo por marca</h3><p class="note" style="margin:0 0 8px">${esc(W.lab)} · arriendo mensual prorrateado a los días del periodo · toca una marca para ver la comisión de cada producto</p>
+  <div class="cdt"><div class="cdh"><span>Marca</span><span class="num">Comisión</span><span class="num">Arriendo</span><span class="num">Total</span></div>
+  ${rows.map(r=>`<details><summary class="cdh"><span>${esc(r.n)}<small>${r.prods.length} producto${r.prods.length==1?'':'s'} vendido${r.prods.length==1?'':'s'} · arriendo ${esc(money(r.c.arriendo))}/mes</small></span><span class="num">${esc(short(r.com))}</span><span class="num">${esc(short(r.arr))}</span><b class="num">${esc(short(r.com+r.arr))}</b></summary>
+   ${r.prods.length?r.prods.map(x=>`<div class="cdp"><span>${esc(x.p.name)}<small>${x.q} uds · ventas ${esc(short(x.v))} · ${esc(String(x.p.comm||0))}%</small></span><span class="num">${esc(money(x.pr))}</span><span></span><span></span></div>`).join(''):'<p class="note" style="margin:4px 0 8px">Sin ventas en el periodo.</p>'}</details>`).join('')}
+  <div class="cdh cdt-t"><b>Total</b><b class="num">${esc(short(tc))}</b><b class="num">${esc(short(ta))}</b><b class="num">${esc(short(tc+ta))}</b></div></div>`}
+function detail(){const el=$('det');if(!sel){el.className='det';return}if(sel=='com'){comDetail(el);return}
   const k=K.find(x=>x.id==sel);let parts='';
   if(!k.all){parts=[['Tienda física','tienda'],['Web','web']].map(([n,c])=>{const F=l=>sfOk(l)&&l.ch==c,a=agg(...W.cur,F),b=agg(...W.prev,F),x=k.f(a),y=k.f(b);
     return `<div class="row"><span>${n}</span><span>${k.fmt(x)}</span>${k.pt?'':dl(x/y-1,k.inv)}</div>`}).join('')}
@@ -424,24 +518,7 @@ function detail(){const el=$('det');if(!sel){el.className='det';return}
   <div class="leg"><span>${esc(B[0].full)}</span><span style="margin-left:auto">${esc(B.at(-1).full)}</span></div>
   <p class="note">Mejor: ${esc(B[bi].full)} (${k.fmt(sv[bi])}) · Más bajo: ${esc(B[wi].full)} (${k.fmt(sv[wi])})</p>`}
 
-// ---------- gráfico ----------
-const svg=$('chart'),fig=$('fig'),tip=$('tip');
-function draw(){if(!B.length)return;const w=fig.clientWidth,h=fig.clientHeight,nar=w<520;
-  const l=nar?6:52,r=nar?6:14,t=14,bt=26,iw=w-l-r,ih=h-t-bt,n=B.length,st=iw/n,bw=st*.68;
-  const mx=Math.max(...B.map(b=>Math.max(b.s.v,b.s.inc)))*1.12||1,y=v=>t+ih-v/mx*ih;let g='';
-  if(!nar)for(let i=0;i<=4;i++){const v=mx*i/4,yy=y(v);g+=`<line x1="${l}" x2="${w-r}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${l-6}" y="${yy+4}" text-anchor="end" font-size="11" fill="var(--mute)">${short(v)}</text>`}
-  const every=Math.ceil(n/(nar?6:12));
-  B.forEach((b,i)=>{const x=l+i*st+(st-bw)/2;g+=`<rect x="${x}" y="${y(b.s.mv)}" width="${bw}" height="${ih-(y(b.s.mv)-t)}" fill="var(--teal)"/><rect x="${x}" y="${y(b.s.mv+b.s.bv)}" width="${bw}" height="${y(b.s.mv)-y(b.s.mv+b.s.bv)}" fill="var(--tan)" rx="2"/>`;
-    if(i%every==0||i==n-1)g+=`<text x="${x+bw/2}" y="${h-8}" text-anchor="middle" font-size="11" fill="var(--mute)">${esc(b.lab)}</text>`});
-  const pts=B.map((b,i)=>[l+i*st+st/2,y(Math.max(0,b.s.inc))]);
-  g+=`<polyline fill="none" stroke="var(--acc)" stroke-width="2.5" points="${pts.map(p=>p.join(',')).join(' ')}"/>`+pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.2" fill="var(--acc)"/>`).join('');
-  g+=B.map((b,i)=>`<rect data-i="${i}" x="${l+i*st}" y="${t}" width="${st}" height="${ih}" fill="transparent"/>`).join('');svg.innerHTML=g}
-new ResizeObserver(draw).observe(fig);
-svg.addEventListener('pointermove',e=>{const i=e.target.dataset?.i;if(i==null){tip.style.display='none';return}const s=B[i].s;
-  tip.innerHTML=`<b>${esc(B[i].full)}</b><br>Ventas ${money(s.v)}<br>Propio ${money(s.mv)} · Marcas ${money(s.bv)}<br>Ingreso Elefanta ${money(s.inc)}<br>${s.o} ventas · ticket ${short(s.o?s.v/s.o:0)}`;
-  tip.style.display='block';const fr=fig.getBoundingClientRect();let x=e.clientX-fr.left+12;if(x+tip.offsetWidth>fr.width)x=e.clientX-fr.left-tip.offsetWidth-12;
-  tip.style.left=Math.max(0,x)+'px';tip.style.top=Math.max(0,e.clientY-fr.top-tip.offsetHeight-8)+'px'});
-svg.addEventListener('pointerleave',()=>tip.style.display='none');
+
 
 // ---------- paneles ----------
 const payLbl=n=>n=='Pasarela web'?'Página web':n;
@@ -465,24 +542,24 @@ function goals(){const m=mtd(),GV=metaV(m.t),r=m.s.v/GV,rp=m.proj/GV,ri=m.projI/
   if(document.activeElement!=$('gv'))$('gv').value=G.v.toLocaleString('es-CL');if(document.activeElement!=$('gi'))$('gi').value=G.i.toLocaleString('es-CL')}
 function liq(a,b,days){const s=agg(a,b,ALL);return brandList().map(n=>{const x=s.S[n]||{v:0,pr:0,q:0},c=cfg(n),arr=c.arriendo*days/30.4;return{n,v:x.v,com:x.pr,arr,iva:c.iva?x.v*IVA:0,pago:x.v-x.pr-(c.iva?x.v*IVA:0)-arr,q:x.q}})}
 function attention(){const A=[],N=D.length-1,m=mtd(),rp=m.proj/metaV(m.t);
-  A.push(rp<.9?['r',`Proyección del mes ${short(m.proj)}: ${pp(1-rp)} bajo la meta`,'p-goal']:rp<1?['o',`Proyección del mes ${pp(1-rp)} bajo la meta`,'p-goal']:['g',`La proyección del mes supera la meta en ${pp(rp-1)}`,'p-goal']);
+  A.push(rp<.9?['r',`Proyección del mes ${short(m.proj)}: ${pp(1-rp)} bajo la meta`,'p-plan']:rp<1?['o',`Proyección del mes ${pp(1-rp)} bajo la meta`,'p-plan']:['g',`La proyección del mes supera la meta en ${pp(rp-1)}`,'p-plan']);
   const s30=agg(N-29,N,ALL),p30=agg(N-59,N-30,ALL),mg=s30.mv?s30.own/s30.mv:0;
   if(s30.res<0)A.push(['r',`Resultado de 30 días negativo: ${short(s30.res)} después de gastos fijos`,'p-fixed']);
-  if(mg<T.mg/100)A.push([mg<T.mg/100-.05?'r':'o',`Margen de productos propios ${pp(mg)}, bajo tu meta de ${T.mg}%`,'p-cat']);
+  if(mg<T.mg/100)A.push([mg<T.mg/100-.05?'r':'o',`Margen de productos propios ${pp(mg)}, bajo tu meta de ${T.mg}%`,'p-brand2']);
   const crit=Object.values(PR).filter(p=>{const c=cover(p.id);return c!=null&&c<T.crit&&(+p.stock||0)>=0&&isFinite(c)});
   if(crit.length)A.push(['r',`${crit.length} producto${crit.length>1?'s':''} con menos de ${T.crit} días de stock: ${crit.slice(0,3).map(p=>p.name).join(', ')}`,'p-att']);
   const dead=Object.values(PR).filter(p=>(+p.stock||0)>0&&lastSale(p.id)>=T.dead);
   const deadCap=dead.filter(p=>p.store==MOTHER).reduce((a,p)=>a+(+p.stock||0)*(+p.costIva||0),0);
   if(dead.length)A.push(['o',`${dead.length} producto${dead.length>1?'s':''} sin ventas en ${T.dead} días${deadCap?' · '+short(deadCap)+' de capital propio detenido':''}`,'p-att']);
   const drops=Object.entries(p30.P).map(([pid,b])=>({p:PR[pid],b:b.v,a:(s30.P[pid]||{}).v||0})).filter(x=>x.p&&x.b>30000&&x.a/x.b<1-T.drop/100).sort((x,y)=>(x.a/x.b)-(y.a/y.b));
-  if(drops.length)A.push(['o',`${drops.length} producto${drops.length>1?'s':''} vende${drops.length>1?'n':''} más de ${T.drop}% menos que el mes anterior: ${drops.slice(0,3).map(x=>x.p.name+' ('+pc(x.a/x.b-1)+')').join(', ')}`,'p-cat']);
-  const rr=s30.v?s30.rt/s30.v:0;if(rr>T.ret/100)A.push(['o',`Devoluciones en ${pp(rr)} de las ventas (tu máximo: ${T.ret}%)`,'k-rt']);
-  const dr=s30.g?s30.dc/s30.g:0;if(dr>T.dc/100)A.push(['o',`Descuentos equivalen al ${pp(dr)} del precio lista (tu máximo: ${T.dc}%)`,'k-dc']);
-  liq(N-m.el+1,N,m.el).filter(x=>x.pago<0).forEach(x=>A.push(['r',`${x.n} vende menos que su arriendo este mes: te debería ${short(-x.pago)}`,'p-brands']));
+  if(drops.length)A.push(['o',`${drops.length} producto${drops.length>1?'s':''} vende${drops.length>1?'n':''} más de ${T.drop}% menos que el mes anterior: ${drops.slice(0,3).map(x=>x.p.name+' ('+pc(x.a/x.b-1)+')').join(', ')}`,'p-brand2']);
+  const rr=s30.v?s30.rt/s30.v:0;if(rr>T.ret/100)A.push(['o',`Devoluciones en ${pp(rr)} de las ventas (tu máximo: ${T.ret}%)`,'p-att']);
+  const dr=s30.g?s30.dc/s30.g:0;if(dr>T.dc/100)A.push(['o',`Descuentos equivalen al ${pp(dr)} del precio lista (tu máximo: ${T.dc}%)`,'p-att']);
+  liq(N-m.el+1,N,m.el).filter(x=>x.pago<0).forEach(x=>A.push(['r',`${x.n} vende menos que su arriendo este mes: te debería ${short(-x.pago)}`,'p-brand2']));
   if(WOO.length){const from=iso(D[Math.max(0,N-29)].t),miss=WM.filter(x=>x.st=='miss'&&x.o.date>=from),late=WM.filter(x=>x.st=='late'&&x.o.date>=from);
-    if(miss.length){const sk=new Set();miss.forEach(x=>(x.o.match||[]).forEach(p=>{if(!p.virt)sk.add(p.name)}));A.push(['r',`${miss.length} venta${miss.length>1?'s':''} web sin anotar en el programa (${short(miss.reduce((a,x)=>a+x.o.items_t,0))})${sk.size?'. Stock posiblemente inflado: '+[...sk].slice(0,3).join(', '):''}`,'p-web'])}
-    if(late.length)A.push(['o',`${late.length} venta${late.length>1?'s':''} web se anotaron con 2 o más días de atraso`,'p-web'])}
-  const gw=s30.web/(p30.web||1)-1;if(s30.web)A.push([gw>=0?'g':'o',`Ventas web ${gw>=0?'crecen':'caen'} ${pc(gw)} en 30 días (${pp(s30.web/(s30.all||1))} del total)`,'k-web']);
+    if(miss.length){const sk=new Set();miss.forEach(x=>(x.o.match||[]).forEach(p=>{if(!p.virt)sk.add(p.name)}));A.push(['r',`${miss.length} venta${miss.length>1?'s':''} web sin anotar en el programa (${short(miss.reduce((a,x)=>a+x.o.items_t,0))})${sk.size?'. Stock posiblemente inflado: '+[...sk].slice(0,3).join(', '):''}`,'p-vis'])}
+    if(late.length)A.push(['o',`${late.length} venta${late.length>1?'s':''} web se anotaron con 2 o más días de atraso`,'p-vis'])}
+  const gw=s30.web/(p30.web||1)-1;if(s30.web)A.push([gw>=0?'g':'o',`Ventas web ${gw>=0?'crecen':'caen'} ${pc(gw)} en 30 días (${pp(s30.web/(s30.all||1))} del total)`,'p-vis']);
   const o={r:0,o:1,g:2};A.sort((a,b)=>o[a[0]]-o[b[0]]);
   ALR=A.slice(0,4);$('att').innerHTML=A.slice(0,4).map(([l,t,go])=>`<button class="al" data-go="${go}"><span class="dot ${l}"></span><span>${esc(t)}</span><span aria-hidden="true">›</span></button>`).join('')}
 function recs(){const N=D.length-1,s=agg(N-29,N,ALL),p=agg(N-59,N-30,ALL),R=[];
@@ -569,7 +646,7 @@ const NEON={t:'#6ff3ee',c:'#ff8a6b',g:'#4dffa6',r:'#ff4d6d',y:'#ffc864'};
 function hud(){const el=$('hud');if(!D.length)return;
   const N=D.length-1,m=mtd(),mk=mkey(m.t),P=PLAN.find(x=>x[0]==mk),fx=P?P[1]:fixM(),meta=(fx+PROFIT)/CM,should=meta*m.el/m.dim,gap=m.s.v-should,need=Math.max(0,(meta-m.s.v)/Math.max(1,m.dim-m.el)),res=m.proj*CM-fx;
   const s=agg(N-29,N,ALL),p=agg(N-59,N-30,ALL),inc=s.prAll+perDay(rentM(true))*30,incP=p.prAll+perDay(rentM(true))*30,tk=s.o?s.v/s.o:0,tkP=p.o?p.v/p.o:0;
-  const mg=s.mv?s.own/s.mv:0,web=s.all?s.web/s.all:0,webP=p.all?p.web/p.all:0,cov=(rentM(true)+Math.max(0,s.prAll))/(fixM()||1),pm=Math.min(1.5,m.s.v/meta);
+  const td=window.__daily(14,ALL),mg=s.mv?s.own/s.mv:0,web=s.all?s.web/s.all:0,webP=p.all?p.web/p.all:0,cov=(rentM(true)+Math.max(0,s.prAll))/(fixM()||1),pm=Math.min(1.5,m.s.v/meta);
   const MN=MES[m.t.getMonth()],live=SRC.kind=='live',hd=(x,inv)=>isFinite(x)?`<span class="hd ${(inv?-x:x)>=0?'up':'dn'}">${x>=0?'▲':'▼'} ${(Math.abs(x)*100).toFixed(1).replace('.',',')}%</span>`:'';
   const vc=gap>=0?NEON.g:NEON.r;
   const tickItems=[...RECS.map(r=>r[0]+': '+r[1]),...ALR.map(a=>a[1])];
@@ -582,12 +659,10 @@ function hud(){const el=$('hud');if(!D.length)return;
     ${hring(pm,pm>=m.el/m.dim?NEON.g:NEON.c,Math.round(pm*1000)/10/100,'pp','de la meta del mes','rm')}</div></section>
   <section class="hc s5"><h3>Salud del negocio · 30 días</h3><div class="rings">
     <div>${hring(cov,cov>=1?NEON.g:NEON.r,cov,'pp','cubierto','rc')}<div class="rcap">Gastos fijos</div></div>
-    <div>${hring(mg/Math.max(.01,T.mg/100),mg>=T.mg/100?NEON.g:NEON.y,mg,'pp','meta '+T.mg+'%','rg')}<div class="rcap">Margen propio</div></div>
     <div>${hring(web/.4,NEON.c,web,'pp','del total','rw')}<div class="rcap">Ventas web</div></div></div></section>
-  <section class="hc s3 hk"><span class="l">Ingreso Elefanta</span><span class="hnum v glow-t" data-cu="${Math.round(inc)}" data-f="short" data-k="ki">0</span>${hd(inc/incP-1)}</section>
-  <section class="hc s3 hk"><span class="l">Resultado proyectado</span><span class="hnum v ${res>=PROFIT?'glow-g':res>=0?'glow-y':'glow-r'}" data-cu="${Math.round(res)}" data-f="short" data-k="kr">0</span><span class="hd" style="color:#8fb3b5">objetivo ${esc(short(PROFIT))}</span></section>
-  <section class="hc s3 hk"><span class="l">Ticket promedio</span><span class="hnum v glow-c" data-cu="${Math.round(tk)}" data-f="short" data-k="kt">0</span>${hd(tk/tkP-1)}</section>
-  <section class="hc s3 hk"><span class="l">Ventas · 30 días</span><span class="hnum v glow-t" data-cu="${s.o}" data-f="int" data-k="ko">0</span>${hd(s.o/p.o-1)}</section>
+  <section class="hc s4k hk"><span class="l">Resultado proyectado</span><span class="hnum v ${res>=PROFIT?'glow-g':res>=0?'glow-y':'glow-r'}" data-cu="${Math.round(res)}" data-f="short" data-k="kr">0</span><span class="hd" style="color:#8fb3b5">objetivo ${esc(short(PROFIT))}</span></section>
+  <section class="hc s4k hk"><span class="l">Ventas de hoy</span><span class="hnum v glow-c" data-cu="${Math.round(td.at(-1).v)}" data-f="short" data-k="kt">0</span>${hd(td.at(-1).v/(td.at(-2)?.v||0)-1)}${window.__bars(td,'rgba(111,243,238,.55)','#ff8a6b').replace('class="dbar"','class="hbars"')}</section>
+  <section class="hc s4k hk"><span class="l">Ventas · 30 días</span><span class="hnum v glow-t" data-cu="${s.o}" data-f="int" data-k="ko">0</span>${hd(s.o/p.o-1)}</section>
   <section class="hc s8"><h3>Ventas diarias · últimos 30 días</h3><div class="hfig" id="hfig"><svg id="hsvg"></svg></div>
     <div class="split"><i style="width:${(1-web)*100}%;background:linear-gradient(90deg,#3fb7b3,#6ff3ee);box-shadow:0 0 14px #6ff3ee"></i><i style="width:${web*100}%;background:linear-gradient(90deg,#ff7a5a,#ffb199);box-shadow:0 0 14px #ff8a6b"></i></div>
     <div class="splitl"><span>Tienda física <b style="color:#7ff7f1">${esc(short(s.all-s.web))}</b></span><span>Página web <b style="color:#ff9a7a">${esc(short(s.web))}</b> ${hd(web-webP)}</span></div></section>
@@ -619,12 +694,12 @@ const cfgSrv=()=>{const c=cfgSrv0();return{url:c.url||DEF_URL,key:c.key||DEF_KEY
 const conn=(msg)=>{const el=$('conn');if(!msg){el.className='conn';el.textContent='';return}el.className='conn on';el.innerHTML=esc(msg)+' <button id="retry">Reintentar</button>'};
 let timer=null;
 const wcfg=()=>LS.get('ef-panel-woo',{site:'',ck:'',cs:''});
-function startTimer(){if(timer)return;timer=setInterval(()=>{const c=cfgSrv(),w=wcfg();if(SRC.kind=='live'&&c.url&&c.key)live(c.url,c.key,true);if(WSRC=='live'&&w.site&&w.ck)woo(w.site,w.ck,w.cs,true)},60000)}
+function startTimer(){if(timer)return;timer=setInterval(()=>{const c=cfgSrv(),w=wcfg(),vu=LS.get('ef-panel-vis','')||DEF_VIS;if(vu&&VSRC=='live')loadVis(vu,true);if(SRC.kind=='live'&&c.url&&c.key)live(c.url,c.key,true);if(WSRC=='live'&&w.site&&w.ck)woo(w.site,w.ck,w.cs,true)},60000)}
 async function woo(site,ck,cs,quiet){try{WOO=await fetchWoo(site,ck,cs);WSRC='live';build(DB);setSrc();render();startTimer();if(!quiet)$('sMsg').textContent=`WooCommerce conectado: ${WOO.length} pedidos leídos.`}
   catch(e){if(!quiet)$('sMsg').textContent='No se pudo leer WooCommerce ('+e.message+'). Revisa la dirección y que la clave tenga permiso de lectura. Dentro de la vista de Claude el navegador bloquea servidores externos.'}}
 async function live(url,key,quiet){
   try{const r=await fetch(url+'?action=load&key='+encodeURIComponent(key));const j=await r.json();if(!j||!j.ok||!j.db)throw new Error(j&&j.error||'sin datos');
-    if(WSRC=='demo'){WOO=[];WSRC=null}build(j.db);SRC={kind:'live',at:Date.now()};setSrc();render();conn('');$('sMsg').textContent='Programa conectado: '+(j.db.products||[]).length+' productos, '+(j.db.sales||[]).length+' ventas.';startTimer()}
+    if(WSRC=='demo'){WOO=[];WSRC=null}if(VSRC=='demo'){VIS={};VSRC=null}build(j.db);SRC={kind:'live',at:Date.now()};setSrc();render();conn('');$('sMsg').textContent='Programa conectado: '+(j.db.products||[]).length+' productos, '+(j.db.sales||[]).length+' ventas.';startTimer()}
   catch(e){const inClaude=/claude/.test(location.hostname);
     const msg=SRC.kind=='live'?'Se perdió la conexión con el servidor ('+e.message+'). Se muestran los últimos datos recibidos.':inClaude?'Vista previa en Claude: el navegador bloquea el servidor, por eso ves datos de ejemplo. Abre el panel desde tu GitHub, o carga la copia .json.':'No se pudo conectar al servidor de Elefanta ('+e.message+'). Estás viendo DATOS DE EJEMPLO.';
     conn(msg);$('src').innerHTML=SRC.kind=='live'?'● <b>Sin conexión</b>':'<b>Sin conexión</b> · ejemplo';$('sMsg').textContent=msg}}
@@ -637,27 +712,26 @@ $('wGo').addEventListener('click',()=>{const site=$('wSite').value.trim(),ck=$('
   if(!/^https:\/\/[^\s/]+/.test(site)||!/^ck_/.test(ck)||!/^cs_/.test(cs)){$('sMsg').textContent='Revisa la dirección (https://…) y las claves ck_ y cs_.';return}
   LS.set('ef-panel-woo',{site,ck,cs});$('sMsg').textContent='Leyendo pedidos de WooCommerce…';woo(site,ck,cs)});
 $('conn').addEventListener('click',e=>{if(e.target.id=='retry'){const c=cfgSrv();conn('Conectando…');live(c.url,c.key)}});
-$('webc').addEventListener('click',e=>{if(e.target.id=='moreWeb'){showWeb=!showWeb;render()}});
+$('brCom').addEventListener('toggle',()=>{if($('brCom').open)brand2()});
 function setMon(on){document.body.classList.toggle('mon',on);$('monBtn').textContent=on?'Salir del monitor':'Modo monitor';sel=null;
   try{if(on&&location.hash!='#monitor')history.replaceState(null,'','#monitor');if(!on&&location.hash=='#monitor')history.replaceState(null,'',location.pathname+location.search)}catch(e){}render()}
 $('monBtn').addEventListener('click',()=>{const on=!document.body.classList.contains('mon');setMon(on);
   try{if(on&&document.documentElement.requestFullscreen&&!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}});
 window.addEventListener('hashchange',()=>{const on=location.hash=='#monitor';if(on!=document.body.classList.contains('mon'))setMon(on)});
 const tick=()=>{$('clock').textContent=new Date().toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'})};tick();setInterval(tick,15000);
-$('sDemo').addEventListener('click',()=>{clearInterval(timer);timer=null;const db=demoDB();WOO=demoWoo(db);WSRC='demo';build(db);SRC={kind:'demo',at:null};setSrc();render();$('sMsg').textContent=''});
+$('vGo').addEventListener('click',()=>{const u=$('vUrl').value.trim();if(!/^https:\/\//.test(u)){$('sMsg').textContent='Pega la dirección https del CSV publicado.';return}LS.set('ef-panel-vis',u);$('sMsg').textContent='Leyendo visitas…';loadVis(u)});
+$('sDemo').addEventListener('click',()=>{clearInterval(timer);timer=null;const db=demoDB();WOO=demoWoo(db);WSRC='demo';VIS=demoVis(db);VSRC='demo';build(db);SRC={kind:'demo',at:null};setSrc();render();$('sMsg').textContent=''});
 
 // ---------- interacción ----------
 const seg=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));fn(b.dataset.v);render()});
-seg('per',v=>per=v);seg('chn',v=>chn=v);$('sf').addEventListener('change',e=>{sf=e.target.value;render()});
-['kpis','kpis2'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('.kpi');if(!b)return;sel=sel==b.dataset.k?null:b.dataset.k;render();if(sel)$('det').scrollIntoView({block:'nearest'})}));
+seg('chn',v=>chn=v);seg('cmpMode',v=>cmpMode=v);$('sf').addEventListener('change',e=>{sf=e.target.value;render()});
 $('att').addEventListener('click',e=>{const b=e.target.closest('.al');if(!b)return;const el=$(b.dataset.go);if(!el)return;el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')});
 $('fixed').addEventListener('change',e=>{const i=e.target.dataset.f;if(i==null)return;FC[i].m=+e.target.value.replace(/\D/g,'')||0;LS.set('ef-panel-fijos-v2',FC);render()});
 $('th').addEventListener('change',e=>{const k=e.target.dataset.t;if(!k)return;const v=parseFloat(e.target.value.replace(',','.'));if(v>=0){T[k]=v;LS.set('ef-panel-umbrales-v2',T)}render()});
-$('gv').addEventListener('change',e=>{G.v=+e.target.value.replace(/\D/g,'')||G.v;LS.set('ef-panel-metas-v2',G);render()});
-$('gi').addEventListener('change',e=>{G.i=+e.target.value.replace(/\D/g,'')||G.i;LS.set('ef-panel-metas-v2',G);render()});
 
 // ---------- inicio ----------
-{const db=demoDB();WOO=demoWoo(db);WSRC='demo';build(db)}setSrc();render();if(location.hash=='#monitor')setMon(true);
+{const db=demoDB();WOO=demoWoo(db);WSRC='demo';VIS=demoVis(db);VSRC='demo';build(db)}setSrc();render();if(location.hash=='#monitor')setMon(true);
+const vu=LS.get('ef-panel-vis','')||DEF_VIS;$('vUrl').value=vu;if(vu)loadVis(vu,true);
 const c=cfgSrv(),w=wcfg();$('sUrl').value=c.url;$('sKey').value=c.key;$('wSite').value=w.site;$('wCk').value=w.ck;$('wCs').value=w.cs;
 $('src').innerHTML='Conectando…';live(c.url,c.key).then(()=>{if(w.site&&w.ck)woo(w.site,w.ck,w.cs,true)});
 }
