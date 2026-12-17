@@ -282,7 +282,7 @@
   
   <div class="card" style="margin-bottom:22px">
     <label style="margin-top:0">Buscar producto (en todas las tiendas y categorías)</label>
-    <input id="homeSearch" placeholder="Escribe nombre, SKU, categoría o tienda…" oninput="renderHomeSearch()" autocomplete="off">
+    <input id="homeSearch" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Escribe nombre, SKU, categoría o tienda…" oninput="renderHomeSearch()" autocomplete="off">
     <div id="homeSearchResults" style="margin-top:12px"></div>
   </div>
   <div class="grid">
@@ -334,7 +334,7 @@
       <div class="inline-add">
         <div>
           <label>Buscar Productos</label>
-          <input id="saleProdPick" list="saleProdList" placeholder="Escribe para buscar un producto…" autocomplete="off">
+          <input id="saleProdPick" autocorrect="off" autocapitalize="off" spellcheck="false" list="saleProdList" placeholder="Escribe para buscar un producto…" autocomplete="off">
           <datalist id="saleProdList"></datalist>
         </div>
         <button class="btn-teal" onclick="addToCart()">Añadir Producto</button>
@@ -368,7 +368,7 @@
     <p class="muted" style="margin-top:0">El cliente debe tener su <b>boleta</b>. Si corresponde devolución de dinero, coordínalo con la jefa antes de entregarlo.</p>
     <h2 class="sub">1 · Producto que devuelve el cliente</h2>
     <label>Buscar producto (nombre o SKU)</label>
-    <input id="retProdPick" list="retProdList" placeholder="Escribe para buscar el producto devuelto…" autocomplete="off" oninput="retPickProduct()">
+    <input id="retProdPick" autocorrect="off" autocapitalize="off" spellcheck="false" list="retProdList" placeholder="Escribe para buscar el producto devuelto…" autocomplete="off" oninput="retPickProduct()">
     <datalist id="retProdList"></datalist>
     <div id="retSales"></div>
   </div>
@@ -385,7 +385,7 @@
       <label>Producto(s) nuevo(s) que llevará</label>
       <div class="inline-add">
         <div>
-          <input id="retNewPick" list="retNewList" placeholder="Buscar producto nuevo y presiona Agregar…" autocomplete="off">
+          <input id="retNewPick" autocorrect="off" autocapitalize="off" spellcheck="false" list="retNewList" placeholder="Buscar producto nuevo y presiona Agregar…" autocomplete="off">
           <datalist id="retNewList"></datalist>
         </div>
         <button class="btn-teal" onclick="retAddNew()">Agregar</button>
@@ -462,6 +462,10 @@
     <select id="npStore" onchange="onStorePick()"></select>
     <label>Comisión por venta a la tienda (%):</label>
     <input id="npComm" type="number" value="0">
+    <div id="npStockWrap" style="display:none">
+      <label>Stock:</label>
+      <input id="npStock" type="number" min="0" value="0">
+    </div>
     <p class="muted" style="margin-top:6px">Se llena solo: 0% para Elefanta (tienda madre) y 10% para el resto. Puedes cambiarlo.</p>
     <div class="btnbar">
       <button class="btn-grey" id="npCancelBtn" onclick="go('home')">Atrás</button>
@@ -501,6 +505,7 @@
       <button class="btn-grey" onclick="go('products')">Atrás</button>
       <button class="btn-blue" onclick="toggleHistory()">Historial</button>
       <button class="btn-teal" onclick="saveEdit()">Editar Producto</button>
+      <button class="btn-teal" onclick="duplicateProduct()">Duplicar</button>
       <button class="btn-yellow" onclick="softDeleteFromEdit()">Borrado suave</button>
     </div>
   </div>
@@ -512,7 +517,7 @@
   <h1 class="title">Ingresar Stock</h1>
   <div class="card" style="max-width:640px">
     <label>Producto:</label>
-    <input id="stkProd" list="stkList" placeholder="Escribe para buscar un producto…" autocomplete="off">
+    <input id="stkProd" autocorrect="off" autocapitalize="off" spellcheck="false" list="stkList" placeholder="Escribe para buscar un producto…" autocomplete="off">
     <datalist id="stkList"></datalist>
     <label>Cantidad a ingresar:</label>
     <input id="stkQty" type="number" placeholder="Ingrese cantidad">
@@ -678,6 +683,19 @@
 <!-- ============ IMPORTAR / EXPORTAR EXCEL ============ -->
 <div class="page" id="import">
   <h1 class="title">Base de datos (Excel / CSV)</h1>
+
+  <div class="card">
+    <h2 class="sub" style="margin-top:0">Archivar ventas de meses cerrados</h2>
+    <p class="muted">Mueve las ventas de meses ya liquidados a una hoja aparte (“Archivo”). La base que se guarda y se actualiza a cada momento queda más liviana y el programa responde más rápido. Las ventas archivadas <b>no se pierden</b>: siguen apareciendo en Reportes, Liquidación, Revisar Ventas y el historial de cada producto.</p>
+    <div class="row" style="align-items:flex-end">
+      <div style="max-width:220px">
+        <label>Archivar ventas hasta (incluido)</label>
+        <input type="month" id="archUntil">
+      </div>
+      <div><button class="btn-teal-d" onclick="archivarVentas()">Archivar ventas</button></div>
+    </div>
+    <p class="muted" id="archStatus" style="margin-top:10px"></p>
+  </div>
 
   <div class="card">
     <h2 class="sub" style="margin-top:0">Descargar la base de datos actual</h2>
@@ -966,9 +984,10 @@ function go(id){
   // Páginas solo para administrador: si no está activo, pide la clave
   if(ADMIN_PAGES.includes(id) && !isAdmin){ toggleAdmin(); if(!isAdmin) return; }
   if(id==='server') fillServerForm();
+  if(['sales','reports','liquidacion','editproduct'].includes(id)) ensureArchive();
   // mantener/limpiar el modo de la ficha de producto
-  if(id==='newproduct'){ if(npMode!=='editstock') setupProductForm('new'); }
-  else { if(npMode==='editstock') setupProductForm('new'); }
+  if(id==='newproduct'){ if(npMode==='new') setupProductForm('new'); }
+  else { if(npMode!=='new') setupProductForm('new'); }
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   if(document.getElementById('sidemenu').classList.contains('open')) toggleMenu();
@@ -990,16 +1009,20 @@ function fillDatalist(dl,arr,labelfn,mapObj){
   dl.innerHTML=arr.map(p=>{ const t=labelfn(p); mapObj[t]=p.id; return `<option value="${t.replace(/"/g,'&quot;')}"></option>`; }).join('');
 }
 // Resuelve el id del producto a partir de lo escrito en un campo con datalist
-function prodIdFrom(inputId){
+// Devuelve el producto SOLO si la persona lo eligió de la lista desplegable.
+// No adivina por coincidencias parciales (evita que se seleccione solo un producto equivocado).
+// allowSku: además acepta un SKU completo y único (p. ej. pistola lectora) cuando se presiona un botón.
+function prodIdFrom(inputId,allowSku){
   const el=document.getElementById(inputId); const v=(el.value||'').trim();
   if(!v) return null;
   const map=(inputId==='saleProdPick')?saleProdMap:(inputId==='retProdPick')?retProdMap:(inputId==='retNewPick')?retNewMap:stkMap;
   if(map[v]) return map[v];
-  const vn=norm(v);
-  let hit=db.products.find(p=>norm(p.name)===vn || norm(p.sku||'')===vn);
-  if(hit) return hit.id;
-  const c=db.products.filter(p=>norm(p.name).includes(vn)||norm(p.sku||'').includes(vn));
-  return c.length===1 ? c[0].id : null;
+  if(allowSku){
+    const vn=norm(v);
+    const bySku=db.products.filter(p=>p.sku && norm(p.sku)===vn);
+    if(bySku.length===1) return bySku[0].id;
+  }
+  return null;
 }
 function renderAll(){
   // selects de formularios
@@ -1029,6 +1052,8 @@ function renderAll(){
   renderCart(); renderSales(); renderCats(); renderStoreList(); renderCatList();
   renderStockTable(); renderPurchases(); renderTrash(); updateLastMod();
   if(document.getElementById('liquidacion').classList.contains('active')) renderLiquidacion();
+  renderArchStatus();
+  if(['sales','reports','liquidacion','editproduct'].includes(curPage())) ensureArchive();
 }
 
 /* ======== BUSCADOR EN PÁGINA PRINCIPAL ======== */
@@ -1196,13 +1221,36 @@ function saveProduct(){
     comm:(commField===''?defaultCommFor(store):+commField||0),
     stock:0
   };
+  const isDup=(npMode==='dup');
+  if(isDup){ p.stock=Math.max(0,Math.round(+document.getElementById('npStock').value||0)); if(p.stock) logStockSpend(p,p.stock); }
   db.products.push(p); save(); renderAll();
+  if(isDup){ setupProductForm('new'); alert('Producto duplicado: '+p.name); editProduct(p.id); return; }
   ['npName','npSku','npPrice','npCost','npCostIva'].forEach(i=>document.getElementById(i).value='');
   document.getElementById('npComm').value=defaultCommFor(store);
   alert('Producto añadido: '+p.name);
 }
 /* ======== EDITAR PRODUCTO (página propia) ======== */
 let editingId=null;
+// Duplicar: abre el formulario con los datos copiados (todo editable) y "DUPLICADO" al final del nombre y SKU
+function duplicateProduct(){
+  const p=prod(editingId); if(!p) return;
+  setupProductForm('new');
+  const el=i=>document.getElementById(i);
+  el('npTitle').textContent='Duplicar producto';
+  el('npName').value=p.name+' DUPLICADO';
+  el('npSku').value=(p.sku?p.sku+' ':'')+'DUPLICADO';
+  el('npType').value=p.type;
+  el('npPrice').value=p.price;
+  el('npCost').value=p.cost||0;
+  el('npCostIva').value=p.costIva||0;
+  el('npCat').value=p.cat;
+  el('npStore').value=p.store;
+  el('npComm').value=p.comm;
+  el('npStockWrap').style.display=''; el('npStock').value=0;
+  el('npSaveBtn').textContent='Guardar duplicado';
+  npMode='dup';
+  go('newproduct');
+}
 function editProduct(id){
   const p=prod(id); if(!p) return;
   editingId=id;
@@ -1260,7 +1308,7 @@ function toggleHistory(){
   const p=prod(editingId); if(!p) return;
   const ingresos=db.purchases.filter(c=>c.pid===p.id).slice().reverse();
   const ventas=[];
-  db.sales.forEach(s=>s.items.forEach(it=>{ if(it.pid===p.id) ventas.push({date:s.date,qty:it.qty,id:s.id,pay:s.pay}); }));
+  allSales().forEach(s=>s.items.forEach(it=>{ if(it.pid===p.id) ventas.push({date:s.date,qty:it.qty,id:s.id,pay:s.pay}); }));
   ventas.reverse();
   let html=`<div class="card"><h2 class="sub" style="margin-top:0">Historial — ${p.name}</h2>`;
   html+=`<h3 style="color:var(--grey)">Ingresos de stock</h3>`;
@@ -1323,7 +1371,7 @@ function logStockSpend(p,qty){
 
 // Paso previo: ¿cambió el precio?  'no' = solo suma stock ; 'si' = ir a la ficha a actualizar precio
 function stockContinue(ans){
-  const id=prodIdFrom('stkProd');
+  const id=prodIdFrom('stkProd',true);
   const q=+document.getElementById('stkQty').value||0;
   const p=prod(id);
   if(!p){ alert('Escribe y elige un producto de la lista.'); return; }
@@ -1388,6 +1436,7 @@ function setupProductForm(mode){
     if(plus) plus.style.display='';
     note.style.display='none';
     el('npSaveBtn').textContent='Añadir Producto';
+    el('npStockWrap').style.display='none'; el('npStock').value=0;
     npMode='new'; stockEditId=null; stockEditQty=0;
   }
 }
@@ -1454,7 +1503,7 @@ function renderPurchases(){
 let cart=[]; let payMethod='Efectivo';
 function pickPay(el){ document.querySelectorAll('.pay').forEach(x=>x.classList.remove('sel')); el.classList.add('sel'); payMethod=el.dataset.pay; }
 function addToCart(){
-  const id=prodIdFrom('saleProdPick'); if(!id){ alert('Elige un producto de la lista.'); return; }
+  const id=prodIdFrom('saleProdPick',true); if(!id){ alert('Elige el producto desde la lista desplegable (o escribe su SKU completo).'); return; }
   const line=cart.find(c=>c.pid===id);
   if(line) line.qty++; else cart.push({pid:id,qty:1,disc:0});
   document.getElementById('saleProdPick').value='';   // limpia para buscar el siguiente
@@ -1535,14 +1584,14 @@ function inRange(d,f,t){ return (!f||d>=f)&&(!t||d<=t); }
 function renderSales(){
   const f=document.getElementById('salesFrom').value, t=document.getElementById('salesTo').value, sf=storeFilter();
   let V=0,I=0,N=0,P=0; const rows=[];
-  db.sales.slice().reverse().forEach(s=>{
+  allSales().slice().reverse().forEach(s=>{
     if(!inRange(s.date,f,t)) return;
     if(sf && !s.items.some(it=>{const p=prod(it.pid);return p&&p.store===sf;})) return;
     const tt=saleTotals(s);
     V+=tt.total; I+=tt.iva; N++; P+=tt.profit;
     rows.push(`<tr><td>${s.id}</td><td>${s.pay}</td><td>${s.date}</td>
       <td class="num">${money(tt.iva)}</td><td class="num admin-only">${money(tt.profit)}</td><td class="num">${money(tt.total)}</td>
-      <td><button class="btn-red" onclick="voidSale(${s.id})">Anular</button></td></tr>`);
+      <td>${s._arch?'<span class="muted">Archivada</span>':`<button class="btn-red" onclick="voidSale(${s.id})">Anular</button>`}</td></tr>`);
   });
   document.getElementById('stVentas').textContent=money(V);
   document.getElementById('stIva').textContent=money(I);
@@ -1615,7 +1664,7 @@ function setRetType(t){
 }
 // ---- Carrito de productos nuevos (permite más de uno) ----
 function retAddNew(){
-  const id=prodIdFrom('retNewPick');
+  const id=prodIdFrom('retNewPick',true);
   if(!id){ alert('Elige un producto de la lista.'); return; }
   if(id===retState.pid){ alert('El producto nuevo debe ser distinto al que se devuelve.'); return; }
   const found=retState.cart.find(c=>c.pid===id);
@@ -1707,6 +1756,96 @@ function processReturn(){
   }
 }
 
+/* ======== ARCHIVO DE VENTAS (meses cerrados) ========
+   Las ventas archivadas viven en la hoja "Archivo" del servidor (o en este equipo si no hay servidor).
+   No viajan en cada guardado ni en la actualización automática: se cargan una vez por sesión,
+   solo cuando se abre Revisar Ventas, Reportes, Liquidación o el historial de un producto. */
+const ARCH_KEY='elefanta_dis_nuevo_archivo';
+let archSales=null, archLoadedFor=null, archLoading=null;
+function allSales(){
+  if(!archSales || !archSales.length) return db.sales;
+  const ids=new Set(archSales.map(s=>s.id));
+  return archSales.concat(db.sales.filter(s=>!ids.has(s.id)));
+}
+async function loadArchive(){
+  if(!db.archivedUntil){ archSales=[]; archLoadedFor=null; return; }
+  if(archLoading) return archLoading;
+  archLoading=(async()=>{
+    try{
+      let arr;
+      if(SRV.on()){
+        const r=await fetch(SRV.url()+'?action=archive&key='+encodeURIComponent(SRV.key()));
+        const j=await r.json(); if(!j.ok) throw new Error(j.error||'error');
+        arr=j.sales||[];
+      }else{
+        try{ arr=JSON.parse(localStorage.getItem(ARCH_KEY)||'[]'); }catch(e){ arr=[]; }
+      }
+      arr.forEach(s=>{ s._arch=true; });
+      archSales=arr; archLoadedFor=db.archivedUntil;
+    }catch(e){ archSales=null; console.warn('No se pudo cargar el archivo de ventas',e); }
+    finally{ archLoading=null; }
+  })();
+  return archLoading;
+}
+// Carga el archivo si hace falta y vuelve a dibujar la página abierta
+function ensureArchive(){
+  if(!db.archivedUntil) return;
+  if(archSales && archLoadedFor===db.archivedUntil) return;
+  loadArchive().then(()=>{
+    if(!archSales) return;
+    renderAll();
+    const pg=curPage();
+    if(pg==='reports') renderReports();
+  });
+}
+function renderArchStatus(){
+  const el=document.getElementById('archStatus'); if(!el) return;
+  const inp=document.getElementById('archUntil');
+  if(inp && !inp.value){ const d=new Date(); d.setDate(1); d.setMonth(d.getMonth()-2); inp.value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
+  if(db.archivedUntil){
+    const [y,m]=db.archivedUntil.split('-');
+    el.innerHTML='Ventas archivadas hasta: <b>'+MESES3[+m-1]+' '+y+'</b>. Ventas vigentes en la base: <b>'+db.sales.length+'</b>.';
+  }else el.innerHTML='Aún no hay ventas archivadas. Ventas en la base: <b>'+db.sales.length+'</b>.';
+}
+async function archivarVentas(){
+  const until=(document.getElementById('archUntil').value||'').trim();
+  if(!/^\d{4}-\d{2}$/.test(until)){ alert('Elige el mes hasta el cual archivar.'); return; }
+  if(until>=curMonthKey()){ alert('Solo se pueden archivar meses ya cerrados (anteriores al mes actual).'); return; }
+  const n=db.sales.filter(s=>String(s.date).slice(0,7)<=until).length;
+  if(!n){ alert('No hay ventas para archivar hasta ese mes.'); return; }
+  const [y,m]=until.split('-');
+  if(!confirm('¿Archivar '+n+' venta(s) hasta '+MESES3[+m-1]+' '+y+' (incluido)?\n\nSalen de la base diaria y pasan a la hoja “Archivo”. Siguen apareciendo en reportes y liquidaciones, pero ya no se podrán anular ni usar para cambios/devoluciones.')) return;
+  let moved=n;
+  if(SRV.on()){
+    busy=true; if(pushTimer){ clearTimeout(pushTimer); pushTimer=null; }
+    setSync('guardando');
+    try{
+      await cloudSaveAll();                                   // primero sube cualquier cambio pendiente
+      const j=await cloudPost({action:'archive',until});
+      applyServerDb(j.db); moved=j.moved;
+      cloudOnline=true; setSync('ok'); markSynced();
+    }catch(e){
+      busy=false; setSync(cloudOnline?'ok':'offline');
+      alert('No se pudo archivar ('+e.message+').'+(e.message==='accion'?'\nFalta actualizar el Codigo.gs en Google Apps Script (Nueva versión).':'\nRevisa la conexión e inténtalo de nuevo.'));
+      return;
+    }
+    busy=false;
+  }else{
+    let arch=[]; try{ arch=JSON.parse(localStorage.getItem(ARCH_KEY)||'[]'); }catch(e){}
+    const ids=new Set(arch.map(s=>s.id));
+    const move=db.sales.filter(s=>String(s.date).slice(0,7)<=until);
+    arch=arch.concat(move.filter(s=>!ids.has(s.id)));
+    try{ localStorage.setItem(ARCH_KEY,JSON.stringify(arch)); }catch(e){ alert('No hay espacio para guardar el archivo en este equipo.'); return; }
+    db.sales=db.sales.filter(s=>String(s.date).slice(0,7)>until);
+    db.archivedUntil=(db.archivedUntil&&db.archivedUntil>until)?db.archivedUntil:until;
+    save();
+  }
+  archSales=null; archLoadedFor=null;
+  await loadArchive();
+  renderAll(); renderReports();
+  alert('Listo: se archivaron '+moved+' venta(s).');
+}
+
 /* ======== LIQUIDACIÓN DE TIENDAS ======== */
 const MESES3=['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
 function curMonthKey(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
@@ -1740,7 +1879,7 @@ function curPage(){ const a=document.querySelector('.page.active'); return a?a.i
 // El precio mostrado ya incluye el descuento (%) aplicado en la venta.
 function liqData(store){
   const mk=liqMonthKey(), lines=[], discSales=[];
-  db.sales.forEach(s=>{
+  allSales().forEach(s=>{
     if(String(s.date).slice(0,7)!==mk) return;
     let saleDisc=0; const names=[];
     s.items.forEach(it=>{
@@ -1753,7 +1892,7 @@ function liqData(store){
     });
     if(saleDisc>0){
       s.motivos=s.motivos||{};
-      discSales.push({saleId:s.id, date:s.date, detail:names.join(', '), monto:Math.round(saleDisc), motivo:s.motivos[store]||''});
+      discSales.push({saleId:s.id, date:s.date, detail:names.join(', '), monto:Math.round(saleDisc), motivo:s.motivos[store]||'', arch:!!s._arch});
     }
   });
   const total=Math.round(lines.reduce((a,l)=>a+l.price,0));
@@ -1798,7 +1937,7 @@ function renderLiqSheet(store){
   if(d.discSales.length){
     const drows=d.discSales.map(x=>`<tr>
         <td>${x.date}</td><td>${htmlesc(x.detail)}</td><td class="num">− ${money(x.monto)}</td>
-        <td><input type="text" value="${htmlesc(x.motivo)}" placeholder="Escribe el motivo…" onchange="setLiqMotive(${x.saleId},'${es}',this.value)"></td>
+        <td>${x.arch?(htmlesc(x.motivo)||'<span class="muted">—</span>'):`<input type="text" value="${htmlesc(x.motivo)}" placeholder="Escribe el motivo…" onchange="setLiqMotive(${x.saleId},'${es}',this.value)">`}</td>
       </tr>`).join('');
     descBlock=`<h4 style="margin:18px 0 8px;color:var(--teal-dark)" class="no-print">Descuentos del mes</h4>
       <table class="liq-desc no-print">
@@ -1847,7 +1986,7 @@ function renderReports(){
   const sf=repFilterStore();
   document.getElementById('repDrill').innerHTML=''; // limpia detalle al regenerar
   const byStore={}, byProd={};
-  db.sales.forEach(s=>{
+  allSales().forEach(s=>{
     if(!inRange(s.date,f,t)) return;
     s.items.forEach(it=>{
       const p=prod(it.pid); if(!p) return;
@@ -1893,7 +2032,7 @@ function renderReports(){
 function drillStore(name){
   const f=document.getElementById('repFrom').value, t=document.getElementById('repTo').value;
   const rows={}; let totUnits=0, totAmount=0, totProfit=0;
-  db.sales.forEach(s=>{
+  allSales().forEach(s=>{
     if(!inRange(s.date,f,t)) return;
     s.items.forEach(it=>{
       const p=prod(it.pid); if(!p||p.store!==name) return;
@@ -1920,7 +2059,7 @@ function drillStore(name){
 function exportStoreReport(name){
   const f=document.getElementById('repFrom').value, t=document.getElementById('repTo').value;
   const rows={};
-  db.sales.forEach(s=>{
+  allSales().forEach(s=>{
     if(!inRange(s.date,f,t)) return;
     s.items.forEach(it=>{
       const p=prod(it.pid); if(!p||p.store!==name) return;
