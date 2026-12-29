@@ -54,6 +54,18 @@
 
   /* ---- Side menu ---- */
   .overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;z-index:30}
+  /* ---- Ventana de aviso de stock ---- */
+  .smodal{position:fixed;inset:0;background:rgba(40,50,52,.55);display:none;align-items:center;justify-content:center;z-index:1000;padding:16px}
+  .smodal-card{background:#fff;border-radius:14px;max-width:460px;width:100%;box-shadow:0 18px 50px rgba(0,0,0,.3);overflow:hidden;border-top:8px solid #e0a92e}
+  .smodal-card.danger{border-top-color:#d9534f}
+  .smodal-head{display:flex;align-items:center;gap:12px;padding:18px 20px 6px;font-size:19px;font-weight:700;color:#3c4a4c}
+  .smodal-ico{flex:0 0 38px;height:38px;border-radius:50%;background:#e0a92e;color:#fff;font-weight:800;font-size:22px;display:flex;align-items:center;justify-content:center}
+  .smodal-card.danger .smodal-ico{background:#d9534f}
+  .smodal-body{padding:6px 20px 4px;font-size:15px;line-height:1.5;color:#4a5a5c}
+  .smodal-body ul{margin:8px 0;padding-left:20px}.smodal-body li{margin:6px 0}
+  .smodal-foot{padding:12px 20px 18px;text-align:right}
+  .cart-stk{font-size:12px;color:#8aa0a2;margin-top:2px}
+  .cart-stk.low{color:#c0632b;font-weight:600}.cart-stk.zero{color:#d9534f;font-weight:700}
   .sidemenu{
     position:fixed;top:0;left:-290px;width:270px;height:100%;background:#fff;
     box-shadow:var(--shadow);transition:left .25s;z-index:40;padding-top:10px;overflow:auto;
@@ -1502,12 +1514,42 @@ function renderPurchases(){
 /* ======== CARRITO / NUEVA VENTA ======== */
 let cart=[]; let payMethod='Efectivo';
 function pickPay(el){ document.querySelectorAll('.pay').forEach(x=>x.classList.remove('sel')); el.classList.add('sel'); payMethod=el.dataset.pay; }
+/* ---- Aviso de stock (ventana emergente) ---- */
+function stockModal(title,html,tone,onClose){
+  let m=document.getElementById('stockModal');
+  if(!m){ m=document.createElement('div'); m.id='stockModal'; m.className='smodal'; document.body.appendChild(m); }
+  m.innerHTML=`<div class="smodal-card ${tone||''}" role="alertdialog" aria-modal="true" aria-labelledby="smodalT">
+      <div class="smodal-head" id="smodalT"><span class="smodal-ico">!</span><span>${title}</span></div>
+      <div class="smodal-body">${html}</div>
+      <div class="smodal-foot"><button class="btn-teal" id="smodalOk">Entendido</button></div></div>`;
+  m.style.display='flex';
+  const close=()=>{ m.style.display='none'; document.removeEventListener('keydown',esc); if(onClose) onClose(); };
+  const esc=e=>{ if(e.key==='Escape'||e.key==='Enter'){ e.preventDefault(); close(); } };
+  document.getElementById('smodalOk').onclick=close;
+  m.onclick=e=>{ if(e.target===m) close(); };
+  document.addEventListener('keydown',esc);
+  setTimeout(()=>{ const b=document.getElementById('smodalOk'); if(b) b.focus(); },30);
+}
+const isAPedido=p=>String(p.type||'').toLowerCase().includes('pedido');
+// Revisa una línea del carrito contra el stock disponible y avisa si no alcanza
+function checkCartStock(c){
+  const p=prod(c.pid); if(!p || isAPedido(p)) return;
+  const avail=Number(p.stock)||0, n=htmlesc(p.name);
+  if(avail<=0){
+    stockModal('Producto sin stock',
+      `<b>${n}</b> ya tenía <b>${avail}</b> unidades en stock antes de esta venta.<br><br>Puedes continuar, pero el stock quedará en negativo. Revisa el inventario o confirma con la jefa.`,'danger');
+  }else if(c.qty>avail){
+    stockModal('Stock insuficiente',
+      `Solo quedan <b>${avail}</b> unidad(es) de <b>${n}</b> y en esta venta hay <b>${c.qty}</b>.<br><br>Si continúas, el stock quedará en negativo.`,'danger');
+  }
+}
 function addToCart(){
   const id=prodIdFrom('saleProdPick',true); if(!id){ alert('Elige el producto desde la lista desplegable (o escribe su SKU completo).'); return; }
-  const line=cart.find(c=>c.pid===id);
-  if(line) line.qty++; else cart.push({pid:id,qty:1,disc:0});
+  let line=cart.find(c=>c.pid===id);
+  if(line) line.qty++; else { line={pid:id,qty:1,disc:0}; cart.push(line); }
   document.getElementById('saleProdPick').value='';   // limpia para buscar el siguiente
   renderCart();
+  checkCartStock(line);
 }
 function renderCart(){
   const body=document.getElementById('cartBody');
@@ -1516,7 +1558,13 @@ function renderCart(){
     const p=prod(c.pid);
     const dp=Math.min(100,Math.max(0,c.disc||0));
     const lineNet=p.price*c.qty*(1-dp/100);
-    return `<tr><td>${p.name}</td><td>${p.store}</td><td class="num">${money(p.price)}</td>
+    const st=Number(p.stock)||0, rest=st-c.qty;
+    const stk=isAPedido(p)?`<div class="cart-stk">A pedido</div>`
+      : st<=0?`<div class="cart-stk zero">Sin stock (había ${st})</div>`
+      : rest<0?`<div class="cart-stk zero">Solo hay ${st} en stock</div>`
+      : rest===0?`<div class="cart-stk low">Stock: ${st} · queda en 0</div>`
+      : `<div class="cart-stk">Stock: ${st} · quedan ${rest}</div>`;
+    return `<tr><td>${p.name}${stk}</td><td>${p.store}</td><td class="num">${money(p.price)}</td>
       <td class="num"><input type="number" value="${c.qty}" min="1" style="width:62px" onchange="setQty(${ix},this.value)"></td>
       <td class="num"><input type="number" value="${dp}" min="0" max="100" style="width:62px" onchange="setDisc(${ix},this.value)"></td>
       <td class="num">${money(lineNet)}</td>
@@ -1527,12 +1575,13 @@ function renderCart(){
   document.getElementById('saleSub').textContent=money(sub);
   document.getElementById('saleTot').textContent=money(net);
 }
-function setQty(ix,v){ cart[ix].qty=Math.max(1,+v||1); renderCart(); }
+function setQty(ix,v){ const prev=cart[ix].qty; cart[ix].qty=Math.max(1,+v||1); renderCart(); if(cart[ix].qty>prev) checkCartStock(cart[ix]); }
 function setDisc(ix,v){ cart[ix].disc=Math.min(100,Math.max(0,Math.round(+v||0))); renderCart(); }
 function rmCart(ix){ cart.splice(ix,1); renderCart(); }
 async function finishSale(){
   if(!cart.length){ alert('Agrega productos a la venta'); return; }
   const items=cart.map(c=>({pid:c.pid,qty:c.qty,disc:Math.min(100,Math.max(0,c.disc||0)),lt:1}));
+  const before={}; cart.forEach(c=>{ const p=prod(c.pid); before[c.pid]=p?(Number(p.stock)||0):0; });
   if(SRV.on()){
     busy=true; setSync('guardando');
     try{
@@ -1540,7 +1589,7 @@ async function finishSale(){
       applyServerDb(j.db);
       cart=[];
       renderAll(); cloudOnline=true; setSync('ok'); markSynced();
-      busy=false; alert('Venta realizada.'); go('sales'); return;
+      busy=false; saleDone(items,before); return;
     }catch(e){
       busy=false; setSync('offline');
       alert('No se pudo registrar la venta en el servidor ('+e.message+').\nRevisa tu conexión e inténtalo de nuevo.');
@@ -1551,7 +1600,23 @@ async function finishSale(){
   db.sales.push({id:db.seq.sale++,date:todayISO(),pay:payMethod,disc:0,items});
   cart.forEach(c=>{ const p=prod(c.pid); if(p) p.stock-=c.qty; });
   cart=[];
-  save(); renderAll(); alert('Venta realizada.'); go('sales');
+  save(); renderAll(); saleDone(items,before);
+}
+// Tras la venta: avisa qué productos ya estaban en 0 o quedaron sin stock
+function saleDone(items,before){
+  const rows=[];
+  items.forEach(it=>{
+    const p=prod(it.pid); if(!p || isAPedido(p)) return;
+    const b=before[it.pid], a=Number(p.stock)||0, n=htmlesc(p.name);
+    if(b<=0) rows.push(`<li><b>${n}</b>: ya tenía <b>${b}</b> antes de esta venta; ahora quedó en <b>${a}</b>.</li>`);
+    else if(a===0) rows.push(`<li><b>${n}</b>: ya no quedan unidades después de esta venta (quedó en <b>0</b>).</li>`);
+    else if(a<0) rows.push(`<li><b>${n}</b>: se vendieron más de las que había (había <b>${b}</b>, quedó en <b>${a}</b>).</li>`);
+  });
+  go('sales');
+  if(rows.length){
+    stockModal('Venta realizada · productos sin stock',
+      `La venta se registró correctamente, pero:<ul>${rows.join('')}</ul>Avisa para reponer o revisar el inventario.`,'');
+  }else alert('Venta realizada.');
 }
 
 /* ======== VENTAS: cálculos ======== */
