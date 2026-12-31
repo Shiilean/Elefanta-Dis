@@ -1181,7 +1181,7 @@ function renderStoreList(){
           <label>Arriendo mensual (neto, sin IVA)</label>
           <input type="number" min="0" value="${cfg.arriendo}" onchange="setStoreArriendo('${esc}',this.value)">
         </div>
-        <label class="chk"><input type="checkbox" ${cfg.iva?'checked':''} onchange="setStoreIva('${esc}',this.checked)"> Descontar IVA 19% en la liquidación</label>
+        <label class="chk"><input type="checkbox" ${cfg.iva?'checked':''} onchange="setStoreIva('${esc}',this.checked)" title="Si la tienda no entrega factura, en la liquidación se le descuenta el IVA de sus ventas (19%)"> Tienda no factura</label>
       </div>`}
       <div class="btnbar">
         <button class="btn-teal admin-only" onclick="go('reports');document.getElementById('repStore').value='${esc}';renderReports()">Ver reporte</button>
@@ -2018,7 +2018,7 @@ function renderLiqSheet(store){
       <table class="liq-prod">
         <thead><tr><th>Producto</th><th>código</th><th class="num">Precio</th></tr></thead>
         <tbody>${rows}</tbody>
-        <tfoot><tr class="turq"><td colspan="2">TOTAL VENTAS ${mes}</td><td class="num">${money(d.total)} <span class="facturar">(Valor a facturar)</span></td></tr></tfoot>
+        <tfoot><tr class="turq"><td colspan="2">TOTAL VENTAS ${mes}</td><td class="num">${money(d.total)}${d.ivaOn?'':' <span class="facturar">(Valor a facturar)</span>'}</td></tr></tfoot>
       </table>
       <table class="liq-calc" style="max-width:460px;margin-top:18px">${calc}</table>
       <p style="color:#b23b3b;margin:8px 0 0;font-weight:600">(si es negativo debe transferir a Tienda a Elefanta)</p>
